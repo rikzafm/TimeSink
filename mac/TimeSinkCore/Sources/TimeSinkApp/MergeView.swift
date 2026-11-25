@@ -56,6 +56,7 @@ public struct MergeView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
                 Text("Merge into “\(mainName)”")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(ThemeColors.textPrimary)
@@ -151,6 +152,7 @@ public struct MergeView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
             Spacer()
         }
@@ -210,6 +212,7 @@ public struct MergeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
     }
 
     private var preview: some View {
@@ -254,6 +257,7 @@ public struct MergeView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
 
             Spacer()
 
@@ -266,9 +270,11 @@ public struct MergeView: View {
                     .frame(height: 30)
                     .background(RoundedRectangle(cornerRadius: 8).fill(ThemeColors.accent))
                     .opacity(enabled ? 1 : 0.4)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(!enabled)
+            .clickableCursor(enabled)
         }
         .padding(.horizontal, 16)
         .frame(height: 50)

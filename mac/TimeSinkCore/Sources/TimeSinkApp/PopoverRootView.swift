@@ -66,8 +66,10 @@ public struct PopoverRootView: View {
                 Text("+ Add app")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(ThemeColors.accent)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
 
             Spacer()
 
@@ -114,13 +116,7 @@ struct FooterSyncStatusView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { inside in
-            if inside {
-                NSCursor.pointingHand.push()
-            } else {
-                NSCursor.pop()
-            }
-        }
+        .clickableCursor(!state.isSyncing)
         .onAppear {
             if state.isSyncing {
                 isSpinning = true

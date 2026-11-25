@@ -110,6 +110,7 @@ public struct AddAppView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
 
             Text("Add app")
                 .font(.system(size: 17, weight: .bold))
@@ -122,6 +123,7 @@ public struct AddAppView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
         }
         .padding(.horizontal, 12)
         .frame(height: 50)
@@ -143,6 +145,7 @@ public struct AddAppView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
             Spacer()
         }
@@ -166,6 +169,7 @@ public struct AddAppView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
         }
         .padding(.horizontal, 16)
         .frame(height: 46)
@@ -186,6 +190,7 @@ public struct AddAppView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
         .help(help)
     }
 
@@ -197,6 +202,7 @@ public struct AddAppView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
         .help(help)
     }
 
@@ -335,6 +341,7 @@ public struct AddAppView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
     }
 
     // MARK: - Installed
@@ -389,6 +396,7 @@ public struct AddAppView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                                .clickableCursor()
                             }
                         }
                         .frame(width: 12)
@@ -567,6 +575,7 @@ public struct AddAppView: View {
         }
         .contentShape(Rectangle())
         .onHover { hoveredId = $0 ? app.id : (hoveredId == app.id ? nil : hoveredId) }
+        .clickableCursor()
         .onTapGesture(count: 2) { state.addAppEditingAppId = app.id }
     }
 
@@ -590,8 +599,10 @@ public struct AddAppView: View {
                         .padding(.horizontal, 16)
                         .frame(height: 30)
                         .background(RoundedRectangle(cornerRadius: 8).fill(ThemeColors.accent))
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
                 .padding(.top, 8)
             }
             .frame(maxWidth: .infinity)
@@ -637,6 +648,7 @@ public struct AddAppView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
     }
 
     // MARK: - Actions

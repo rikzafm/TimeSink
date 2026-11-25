@@ -223,6 +223,7 @@ public struct SessionDialView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
             .onHover { hovered = $0 }
             .help(help)
         }
@@ -282,6 +283,7 @@ public struct SessionDialView: View {
         .frame(width: 150, height: 150)
         .padding(.top, 6)
         .contentShape(Circle())
+        .clickableCursor(hoveredSessionIndex != nil)
         .onContinuousHover { phase in
             switch phase {
             case .active(let loc):
@@ -320,6 +322,7 @@ public struct SessionDialView: View {
         }
         .frame(width: 156, height: 156)
         .contentShape(Circle())
+        .clickableCursor(hoveredSessionIndex != nil)
         .onContinuousHover { phase in
             switch phase {
             case .active(let loc):
@@ -418,6 +421,7 @@ public struct SessionDialView: View {
                         .contentShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor()
                     .onHover { isH in
                         if isH {
                             hoveredSessionIndex = i

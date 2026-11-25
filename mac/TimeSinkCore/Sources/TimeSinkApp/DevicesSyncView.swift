@@ -48,6 +48,7 @@ public struct DevicesSyncView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
 
                 Text("Devices and sync")
                     .font(.system(size: 14, weight: .semibold))
@@ -97,8 +98,10 @@ public struct DevicesSyncView: View {
                                 Text("Change…")
                                     .font(.system(size: 11, weight: .semibold))
                                     .foregroundColor(ThemeColors.accent)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .clickableCursor()
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
@@ -174,9 +177,11 @@ public struct DevicesSyncView: View {
                                     .frame(height: 28)
                                     .background(ThemeColors.danger)
                                     .cornerRadius(7)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .disabled(isSyncing)
+                            .clickableCursor(!isSyncing)
                         }
                         .padding(12)
                         .card(fill: Tokens.warnBg, border: ThemeColors.danger)
@@ -255,6 +260,7 @@ public struct DevicesSyncView: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .clickableCursor()
                         }
                         .padding(.leading, 10)
                         .frame(height: 28)
@@ -303,6 +309,7 @@ public struct DevicesSyncView: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .clickableCursor()
                         }
                         .padding(.leading, 10)
                         .frame(height: 28)
@@ -333,9 +340,11 @@ public struct DevicesSyncView: View {
                                     .frame(height: 28)
                                     .background(isPassphraseValid ? ThemeColors.accent : ThemeColors.textDisabled)
                                     .cornerRadius(7)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .disabled(!isPassphraseValid)
+                            .clickableCursor(isPassphraseValid)
 
                             if state.hasSyncPassphrase {
                                 Button(action: {
@@ -355,8 +364,10 @@ public struct DevicesSyncView: View {
                                         .foregroundColor(ThemeColors.textMuted)
                                         .padding(.horizontal, 8)
                                         .frame(height: 28)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                                .clickableCursor()
                             }
                         }
                     }
@@ -419,6 +430,7 @@ public struct DevicesSyncView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .clickableCursor()
                     }
 
                     // 3. Cross-device Merge Hint
@@ -447,8 +459,10 @@ public struct DevicesSyncView: View {
                                     .frame(height: 28)
                                     .background(ThemeColors.warning)
                                     .cornerRadius(7)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .clickableCursor()
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
@@ -483,9 +497,11 @@ public struct DevicesSyncView: View {
                         .frame(height: 28)
                         .background(ThemeColors.accent)
                         .cornerRadius(7)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(isSyncing)
+                .clickableCursor(!isSyncing)
             }
             .padding(.horizontal, 14)
             .frame(height: 44)
@@ -705,6 +721,7 @@ public struct DevicesSyncView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(ThemeColors.textMuted)
+                .clickableCursor()
 
                 Button("Save") {
                     if let d = renamingDevice {
@@ -714,6 +731,7 @@ public struct DevicesSyncView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ThemeColors.accent)
+                .clickableCursor()
             }
         }
         .padding(20)
@@ -744,6 +762,7 @@ public struct DevicesSyncView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(ThemeColors.textMuted)
+                .clickableCursor()
 
                 Button("Delete") {
                     if let d = deletingDevice, deleteConfirmText.trimmingCharacters(in: .whitespaces) == "DELETE" {
@@ -754,6 +773,7 @@ public struct DevicesSyncView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(ThemeColors.danger)
                 .disabled(deleteConfirmText.trimmingCharacters(in: .whitespaces) != "DELETE")
+                .clickableCursor(deleteConfirmText.trimmingCharacters(in: .whitespaces) == "DELETE")
             }
         }
         .padding(20)
@@ -782,6 +802,7 @@ public struct DevicesSyncView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(ThemeColors.textMuted)
+                .clickableCursor()
 
                 Button("Merge") {
                     state.mergeMatchingCrossDeviceApps()
@@ -789,6 +810,7 @@ public struct DevicesSyncView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ThemeColors.warning)
+                .clickableCursor()
             }
         }
         .padding(20)

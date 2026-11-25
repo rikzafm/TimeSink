@@ -135,8 +135,11 @@ public struct TodayTabView: View {
                 }
             }) {
                 tile("FIRST APP", result.firstApp.map { Formatters.clock12($0.startUtc) } ?? "—", ThemeColors.textPrimary)
+                    .contentShape(RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
+            .disabled(result.firstApp == nil)
+            .clickableCursor(result.firstApp != nil)
 
             Button(action: {
                 if let l = result.longestSession {
@@ -146,8 +149,11 @@ public struct TodayTabView: View {
                 }
             }) {
                 tile("LONGEST", longest, ThemeColors.textPrimary)
+                    .contentShape(RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
+            .disabled(result.longestSession == nil)
+            .clickableCursor(result.longestSession != nil)
 
             Button(action: {
                 if result.canPrev {
@@ -155,9 +161,11 @@ public struct TodayTabView: View {
                 }
             }) {
                 tile("VS YESTERDAY", "\(delta >= 0 ? "+" : "-")\(Formatters.paddedHM(abs(delta))) by now", delta >= 0 ? ThemeColors.accent : ThemeColors.warning)
+                    .contentShape(RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
             .disabled(!result.canPrev)
+            .clickableCursor(result.canPrev)
         }
     }
 
@@ -242,6 +250,7 @@ public struct TodayTabView: View {
                 }
                 .frame(height: isMultiDev ? 54 : 50)
                 .contentShape(Rectangle())
+                .clickableCursor()
                 .onTapGesture { toggleRow() }
             }
 
@@ -330,6 +339,7 @@ public struct TodayTabView: View {
             .frame(maxHeight: .infinity, alignment: .center)
             .padding(.vertical, 0)
             .contentShape(Rectangle())
+            .clickableCursor()
             .onContinuousHover { phase in
                 switch phase {
                 case .active(let loc):

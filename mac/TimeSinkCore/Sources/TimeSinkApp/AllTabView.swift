@@ -35,6 +35,7 @@ public struct AllTabView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
                 .help(isCompact ? "Labeled stats" : "Icon stats")
             }
 
@@ -79,8 +80,10 @@ public struct AllTabView: View {
                         Text(state.allSort.column.displayName)
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundColor(ThemeColors.textPrimary)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor()
 
                     Text(" ")
                         .font(.system(size: 11))
@@ -91,8 +94,10 @@ public struct AllTabView: View {
                         Text(state.allSort.arrow)
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundColor(ThemeColors.textPrimary)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor()
                 }
             }
             .padding(.bottom, 4)
@@ -116,8 +121,10 @@ public struct AllTabView: View {
                     .font(.system(size: 11, weight: .bold))
                     .tracking(1)
                     .foregroundColor(state.allSort.column == .app ? ThemeColors.accent : ThemeColors.textMuted)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
 
                 Spacer()
 
@@ -133,8 +140,10 @@ public struct AllTabView: View {
                     .font(.system(size: 11, weight: .bold))
                     .tracking(1)
                     .foregroundColor(state.allSort.column == .hours ? ThemeColors.accent : ThemeColors.textMuted)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
             .padding(.horizontal, 14)
             .frame(height: 34)
@@ -219,6 +228,7 @@ public struct AllTabView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
     }
 
     private func labeledRowContent(_ row: AllAppRow) -> some View {

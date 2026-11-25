@@ -218,6 +218,7 @@ public struct MonthTabView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
                 .help(tooltip)
                 .onHover { isH in
                     hoveredDayDate = isH ? day.date : (hoveredDayDate == day.date ? nil : hoveredDayDate)
@@ -288,6 +289,7 @@ public struct MonthTabView: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .clickableCursor()
                             .help("\(app.name): \(Formatters.paddedHM(app.seconds)) (\(sharePct)%)")
                             .onHover { isH in
                                 hoveredAppId = isH ? app.appId : (hoveredAppId == app.appId ? nil : hoveredAppId)

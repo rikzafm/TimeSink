@@ -93,6 +93,7 @@ public struct KeyboardGuideView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
 
             Text("Keyboard shortcuts")
                 .font(.system(size: 14, weight: .semibold))
