@@ -32,6 +32,7 @@ public struct AppIconPickerView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
 
                 Text("App icon")
                     .font(.system(size: 14, weight: .semibold))
@@ -161,8 +162,10 @@ public struct AppIconPickerView: View {
                             RoundedRectangle(cornerRadius: 6)
                                 .strokeBorder(isSelected ? Color.clear : ThemeColors.border, lineWidth: 1)
                         )
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
         }
         .padding(.top, 2)
@@ -224,6 +227,7 @@ public struct AppIconPickerView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
         }
         .padding(.vertical, 4)
@@ -253,8 +257,10 @@ public struct AppIconPickerView: View {
                         RoundedRectangle(cornerRadius: 6)
                             .strokeBorder(ThemeColors.border, lineWidth: 1)
                     )
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
 
             // Apply icon Button
             Button(action: {
@@ -270,9 +276,11 @@ public struct AppIconPickerView: View {
                             .fill(ThemeColors.accent)
                     )
                     .opacity(isModified ? 1.0 : 0.45)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(!isModified)
+            .clickableCursor(isModified)
         }
         .padding(.top, 8)
         .padding(.bottom, 12)

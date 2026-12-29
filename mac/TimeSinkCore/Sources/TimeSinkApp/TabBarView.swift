@@ -24,6 +24,7 @@ public struct TabBarView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
         }
         .bottomRule()

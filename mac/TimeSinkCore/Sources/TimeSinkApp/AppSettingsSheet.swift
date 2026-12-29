@@ -112,6 +112,7 @@ public struct AppSettingsSheet: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
 
             Text("App settings")
                 .font(.system(size: 17, weight: .bold))
@@ -202,6 +203,7 @@ public struct AppSettingsSheet: View {
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
+                .clickableCursor()
             }
             row("Foreground only", "Only track when focused in front; ignore background time") {
                 TSSwitch(isOn: Binding(get: { isBackground }, set: { isBackground = $0; saveChanges() }))
@@ -253,6 +255,7 @@ public struct AppSettingsSheet: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
                 .help("Unmerge")
             }
         }
@@ -280,13 +283,16 @@ public struct AppSettingsSheet: View {
                             .foregroundColor(ThemeColors.accent)
                     }
                     .menuStyle(.borderlessButton)
+                    .clickableCursor()
                 }
                 Button(action: { state.appSettingsShowingMerge = true }) {
                     Text("Merge…")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(ThemeColors.accent)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
             .padding(.horizontal, 4)
 
@@ -351,6 +357,7 @@ public struct AppSettingsSheet: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
     }
 
     private var dangerBar: some View {

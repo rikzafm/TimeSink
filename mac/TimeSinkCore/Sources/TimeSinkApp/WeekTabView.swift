@@ -191,6 +191,7 @@ public struct WeekTabView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .clickableCursor(!day.isFuture)
                         .help(tooltip)
                         .onHover { isH in
                             if !day.isFuture {
@@ -216,6 +217,7 @@ public struct WeekTabView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor(!day.isFuture)
                     .help(Formatters.dayText(day.date, format: "EEEE, d MMMM yyyy"))
                     .onHover { isH in
                         if !day.isFuture {
@@ -302,6 +304,7 @@ public struct WeekTabView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
 
             // Dedicated device breakdown row
@@ -372,21 +375,25 @@ public struct WeekTabView: View {
             }
 
             // Action: Open in Today
-            Button(action: {
-                state.openDayInToday(dateString: detail.date)
-            }) {
-                HStack(spacing: 4) {
-                    Text("Open in Today")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(ThemeColors.accent)
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(ThemeColors.accent)
-                    Spacer()
+            HStack {
+                Button(action: {
+                    state.openDayInToday(dateString: detail.date)
+                }) {
+                    HStack(spacing: 4) {
+                        Text("Open in Today")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(ThemeColors.accent)
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundColor(ThemeColors.accent)
+                    }
+                    .padding(.top, 4)
+                    .contentShape(Rectangle())
                 }
-                .padding(.top, 4)
+                .buttonStyle(.plain)
+                .clickableCursor()
+                Spacer()
             }
-            .buttonStyle(.plain)
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 12).fill(ThemeColors.surfaceActive))
@@ -452,6 +459,7 @@ public struct WeekTabView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
         .help("Click to inspect \(app.name)")
     }
 
@@ -505,6 +513,7 @@ public struct WeekTabView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor()
                     .help(tip)
                     .onHover { isH in
                         hoveredWeekIdx = isH ? idx : (hoveredWeekIdx == idx ? nil : hoveredWeekIdx)
@@ -608,6 +617,7 @@ private struct WeekAppRowItem: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor()
                     .help(tip)
                     .onHover { isH in
                         hoveredSparkKey = isH ? key : (hoveredSparkKey == key ? nil : hoveredSparkKey)
@@ -626,6 +636,7 @@ private struct WeekAppRowItem: View {
         .background(RoundedRectangle(cornerRadius: 8).fill(isHovered ? ThemeColors.surfaceActive : Color.clear))
         .contentShape(Rectangle())
         .onHover { h in isHovered = h }
+        .clickableCursor()
         .onTapGesture(count: 2) {
             let anchor = result.shownWeekStart.isEmpty ? result.today : result.shownWeekStart
             state.openAppDetail(appId: row.appId, range: .week, anchor: anchor)

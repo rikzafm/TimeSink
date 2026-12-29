@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import AppKit
 import TimeSinkCore
 
@@ -62,6 +62,7 @@ public struct SettingsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
 
                 Text("Settings")
                     .font(.system(size: 14, weight: .semibold))
@@ -123,8 +124,10 @@ public struct SettingsView: View {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .clickableCursor()
                     }
 
                     // TRACKING
@@ -242,8 +245,10 @@ public struct SettingsView: View {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .clickableCursor()
                     }
 
                     // DEVICES AND SYNC
@@ -280,8 +285,10 @@ public struct SettingsView: View {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .clickableCursor()
 
                         settingsRule
 
@@ -311,8 +318,10 @@ public struct SettingsView: View {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .clickableCursor()
 
                         settingsRule
 
@@ -332,6 +341,7 @@ public struct SettingsView: View {
                             ))
                             .labelsHidden()
                             .toggleStyle(SwitchToggleStyle(tint: ThemeColors.accent))
+                            .clickableCursor()
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -367,9 +377,11 @@ public struct SettingsView: View {
                                 Text(backupStatusText)
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(ThemeColors.accent)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .disabled(isBackingUp)
+                            .clickableCursor(!isBackingUp)
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -392,8 +404,10 @@ public struct SettingsView: View {
                                 Text("Choose file…")
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(ThemeColors.accent)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .clickableCursor()
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -416,8 +430,10 @@ public struct SettingsView: View {
                                 Text("Export…")
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(ThemeColors.accent)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .clickableCursor()
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -443,8 +459,10 @@ public struct SettingsView: View {
                                 Text("Delete…")
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(ThemeColors.danger)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .clickableCursor()
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
@@ -738,6 +756,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(ThemeColors.textMuted)
+                .clickableCursor()
 
                 Spacer()
 
@@ -754,6 +773,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ThemeColors.accent)
+                .clickableCursor()
 
                 Button("Replace") {
                     do {
@@ -768,6 +788,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ThemeColors.warning)
+                .clickableCursor()
             }
         }
         .padding(20)
@@ -792,6 +813,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(ThemeColors.textMuted)
+                .clickableCursor()
 
                 Spacer()
 
@@ -808,6 +830,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ThemeColors.accent)
+                .clickableCursor()
 
                 Button("Export JSON…") {
                     state.showingExportSheet = false
@@ -820,6 +843,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ThemeColors.accent)
+                .clickableCursor()
             }
         }
         .padding(20)
@@ -848,6 +872,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(ThemeColors.textMuted)
+                .clickableCursor()
 
                 Button("Delete") {
                     if deleteAllConfirmText.trimmingCharacters(in: .whitespaces) == "DELETE" {
@@ -858,6 +883,7 @@ public struct SettingsView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(ThemeColors.danger)
                 .disabled(deleteAllConfirmText.trimmingCharacters(in: .whitespaces) != "DELETE")
+                .clickableCursor(deleteAllConfirmText.trimmingCharacters(in: .whitespaces) == "DELETE")
             }
         }
         .padding(20)
@@ -886,6 +912,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(ThemeColors.textMuted)
+                .clickableCursor()
 
                 Button("Save") {
                     state.renameDevice(deviceId: state.localDeviceId, newName: renameMacText)
@@ -893,6 +920,7 @@ public struct SettingsView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ThemeColors.accent)
+                .clickableCursor()
             }
         }
         .padding(20)

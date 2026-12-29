@@ -379,6 +379,7 @@ public struct PeriodArrow: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
+        .clickableCursor(enabled)
     }
 }
 
@@ -406,6 +407,7 @@ public struct Segmented<T: Hashable>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
         }
         .padding(2)
@@ -424,8 +426,10 @@ public struct TSSwitch: View {
                 Circle().fill(ThemeColors.textPrimary).frame(width: 16, height: 16).padding(2)
             }
             .frame(width: 34, height: 20)
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
     }
 }
 
@@ -513,6 +517,12 @@ public extension View {
     /// Lets one view be tracked at the board's tracking value.
     func caps(_ size: CGFloat, tracking: CGFloat = 0.6, weight: Font.Weight = .regular, color: Color = ThemeColors.textMuted) -> some View {
         font(.system(size: size, weight: weight)).tracking(tracking).foregroundColor(color)
+    }
+
+    /// Shows a pointing-hand cursor when hovering an interactable control,
+    /// or the default arrow when disabled.
+    func clickableCursor(_ enabled: Bool = true) -> some View {
+        pointerStyle(enabled ? .link : .default)
     }
 }
 
@@ -664,6 +674,7 @@ private struct RankedAppRow: View {
         .background(RoundedRectangle(cornerRadius: 8).fill(isHovered ? ThemeColors.surfaceActive : Color.clear))
         .contentShape(Rectangle())
         .onHover { h in isHovered = h }
+        .clickableCursor()
         .onTapGesture(count: 2) {
             state.openAppDetail(appId: row.appId, range: range, anchor: anchor)
         }

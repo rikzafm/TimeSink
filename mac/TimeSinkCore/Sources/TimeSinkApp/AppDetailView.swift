@@ -65,6 +65,7 @@ public struct AppDetailView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
 
             Text("App detail")
                 .font(.system(size: 14, weight: .semibold))
@@ -80,6 +81,7 @@ public struct AppDetailView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
         }
         .padding(.horizontal, 10)
         .frame(height: 44)
@@ -92,9 +94,12 @@ public struct AppDetailView: View {
             Button(action: {
                 if let id = state.selectedAppDetailId { state.exportAppCsv(appId: id) }
             }) {
-                Text("Export app (CSV)").foregroundColor(ThemeColors.textDim)
+                Text("Export app (CSV)")
+                    .foregroundColor(ThemeColors.textDim)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
         }
         .font(.system(size: 12))
         .padding(.horizontal, 14)
@@ -270,6 +275,7 @@ public struct AppDetailView: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
+        .clickableCursor(enabled)
     }
 
     private func rangeRow(_ result: AppDetailResult) -> some View {

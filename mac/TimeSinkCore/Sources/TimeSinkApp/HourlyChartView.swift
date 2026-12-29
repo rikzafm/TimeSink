@@ -116,6 +116,7 @@ public struct HourlyChartView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
                 .help(tooltipText(bucket.hour))
                 .onHover { isH in
                     if isH { hoveredHour = bucket.hour }
@@ -294,6 +295,7 @@ public struct HourlyChartView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor()
                 }
             }
 
@@ -426,6 +428,7 @@ public struct HourlyChartView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .clickableCursor()
         .help("Click to inspect \(app.name)")
     }
 

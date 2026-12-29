@@ -38,6 +38,7 @@ public struct HeaderView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
             .help("Games only")
 
             Button(action: {
@@ -49,6 +50,7 @@ public struct HeaderView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .clickableCursor()
             .help("Settings")
         }
         .padding(.leading, wide || isAll ? 16 : 14)

@@ -48,6 +48,7 @@ public struct YearTabView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .clickableCursor()
             }
             Spacer()
             yearNavigator
@@ -240,6 +241,7 @@ public struct YearTabView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .clickableCursor()
                         .help(tooltipText)
                         .onHover { isH in
                             hoveredMonth = isH ? m.month : (hoveredMonth == m.month ? nil : hoveredMonth)
@@ -266,6 +268,7 @@ public struct YearTabView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor()
                     .help(Formatters.monthName(m.month))
                 }
             }
@@ -505,6 +508,7 @@ public struct YearTabView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor()
                 }
                 .frame(height: 34)
             }
@@ -563,6 +567,7 @@ struct WrappedDeckPager: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .clickableCursor()
                     .position(x: cx, y: buttonSize / 2)
                     .opacity(cx < -4 || cx > vpWidth + 4 ? 0 : 1)
                     .animation(.spring(response: 0.30, dampingFraction: 0.85), value: currentIndex)
@@ -645,6 +650,7 @@ struct WrappedDeckPager: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
+        .clickableCursor(enabled)
         .opacity(enabled ? 1 : 0.45)
     }
 }
@@ -1243,6 +1249,7 @@ private struct PaceAppRowItem: View {
         .background(RoundedRectangle(cornerRadius: 4).fill(isHovered ? ThemeColors.surfaceActive : Color.clear))
         .contentShape(Rectangle())
         .onHover { h in isHovered = h }
+        .clickableCursor()
         .onTapGesture(count: 2) {
             state.openAppDetail(appId: app.appId, range: .year, anchor: String(format: "%04d-%02d-01", year, month), year: year)
         }
@@ -1284,6 +1291,7 @@ private struct MatrixRowItem: View {
         .background(RoundedRectangle(cornerRadius: 6).fill(isHovered ? ThemeColors.surfaceActive : Color.clear))
         .contentShape(Rectangle())
         .onHover { h in isHovered = h }
+        .clickableCursor()
         .onTapGesture(count: 2) {
             state.openAppDetail(appId: row.appId, range: .matrix, anchor: "\(year)-01-01", year: year)
         }
