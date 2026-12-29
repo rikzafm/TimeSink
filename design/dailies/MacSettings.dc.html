@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings, Gacha dailies on Mac</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#c6f26b;text-decoration:none}a:hover{color:#eef2e6}
+input::placeholder{color:#9aa391;opacity:1}
+.scroll{overflow-y:auto;scrollbar-width:none}
+</style>
+</helmet>
+<div style="width:440px;height:700px;box-sizing:border-box;background:#0a0c08;position:relative;overflow:hidden;font-family:-apple-system,'SF Pro Text','Helvetica Neue','Segoe UI',sans-serif;font-size:12px;line-height:15px;color:#eef2e6;font-variant-numeric:tabular-nums">
+  <div style="height:28px;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;padding-right:64px;background:#161912;border-bottom:1px solid #232a1d"><div style="display:flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:5px;background:#2b3125;font-weight:500"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#c6f26b" stroke-width="1.6"></circle><path d="M6 3.5V6l1.8 1" fill="none" stroke="#c6f26b" stroke-width="1.4" stroke-linecap="round"></path></svg><span>4h 36m</span></div></div>
+  <div style="position:absolute;top:30px;right:92px;width:14px;height:14px;background:#11140f;border-left:1px solid #2b3125;border-top:1px solid #2b3125;transform:rotate(45deg)"></div>
+  <div style="position:absolute;top:37px;left:20px;width:400px;height:640px;box-sizing:border-box;background:#11140f;border:1px solid #2b3125;border-radius:12px;display:flex;flex-direction:column;overflow:hidden">
+  <div style="flex:none;height:45px;box-sizing:border-box;border-bottom:1px solid #232a1d;padding:0 18px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center"><a href="MacToday.dc.html" style="justify-self:start;display:flex;align-items:center;gap:4px;font-size:13px;"><span style="font-size:16px;line-height:16px;margin-top:-2px">‹</span>Back</a><h1 style="margin:0;font-size:14px;font-weight:600">Settings</h1><span></span></div>
+  <div class="scroll" style="flex:1;min-height:0;padding:0 14px 14px">
+    <div style="margin:10px 4px 6px;font-size:10px;line-height:12px;letter-spacing:.6px;color:#9aa391">GACHA DAILIES</div>
+    <div style="background:#141910;border:1px solid #232a1d;border-radius:10px">
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:0"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">Track dailies on this Mac</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">Your PC has its own switch.</div></div><button onClick="{{togTrack}}" aria-label="Track dailies on this Mac" aria-pressed="{{track.on}}" style="width:34px;height:20px;flex:none;border-radius:11px;background:{{track.track}};position:relative"><span style="position:absolute;top:2px;left:{{track.x}}px;width:16px;height:16px;border-radius:8px;background:#eef2e6"></span></button></div>
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #232a1d;opacity:{{dim}}"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">Evening reminder</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">One notification if any are still left.</div></div><button onClick="{{nextEvening}}" style="font-size:12px;color:#cfd6c4;">{{evening}} <span style="color:#9aa391">›</span></button></div>
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #232a1d;opacity:{{dim}}"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">Last call</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">Again before a reset</div></div><div style="display:flex;gap:2px;padding:2px;background:#0e110b;border:1px solid #232a1d;border-radius:7px;font-size:11px"><sc-for list="{{lasts}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="padding:3px 8px;line-height:13px;border-radius:5px;font-weight:{{o.fw}};color:{{o.fg}};background:{{o.bg}}">{{o.label}}</button></sc-for></div></div>
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #232a1d;opacity:{{dim}}"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">Remind me on wake</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">When the Mac was asleep at reminder time.</div></div><button onClick="{{togSignin}}" aria-label="Remind me later" aria-pressed="{{signin.on}}" style="width:34px;height:20px;flex:none;border-radius:11px;background:{{signin.track}};position:relative"><span style="position:absolute;top:2px;left:{{signin.x}}px;width:16px;height:16px;border-radius:8px;background:#eef2e6"></span></button></div>
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #232a1d;opacity:{{dim}}"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">Games</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">Reset times, shared with your PC.</div></div><a href="MacDailies.dc.html" style="font-size:12px;color:#cfd6c4;">4 games <span style="color:#9aa391">›</span></a></div>
+    </div>
+    <div style="margin:14px 4px 6px;font-size:10px;line-height:12px;letter-spacing:.6px;color:#9aa391">APPEARANCE</div>
+    <div style="background:#141910;border:1px solid #232a1d;border-radius:10px">
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:0"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">Theme</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">Follows macOS when set to System</div></div><div style="display:flex;gap:2px;padding:2px;background:#0e110b;border:1px solid #232a1d;border-radius:7px;font-size:11px"><button style="padding:3px 8px;line-height:13px;border-radius:5px;background:#2b3125;font-weight:600">System</button><button style="padding:3px 8px;line-height:13px;border-radius:5px;color:#9aa391">Dark</button><button style="padding:3px 8px;line-height:13px;border-radius:5px;color:#9aa391">Light</button></div></div>
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #232a1d"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">Accent</div></div><div style="display:flex;gap:2px;padding:2px;background:#0e110b;border:1px solid #232a1d;border-radius:7px;font-size:11px"><button style="padding:3px 8px;line-height:13px;border-radius:5px;background:#2b3125;font-weight:600">Lime</button><button style="padding:3px 8px;line-height:13px;border-radius:5px;color:#9aa391">Blue</button><button style="padding:3px 8px;line-height:13px;border-radius:5px;color:#9aa391">Pink</button></div></div>
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #232a1d"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">Show time in the menu bar</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">Today’s total next to the icon</div></div><button aria-label="Show time in the menu bar" style="width:34px;height:20px;flex:none;border-radius:10px;background:#75a826;position:relative"><span style="position:absolute;top:2px;left:16px;width:16px;height:16px;border-radius:8px;background:#eef2e6"></span></button></div>
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #232a1d"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">App icon</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">How TimeSink looks in the menu bar.</div></div><button style="font-size:12px;color:#cfd6c4;">Ticks <span style="color:#9aa391">›</span></button></div>
+    </div>
+    <div style="margin:14px 4px 6px;font-size:10px;line-height:12px;letter-spacing:.6px;color:#9aa391">DEVICES AND SYNC</div>
+    <div style="background:#141910;border:1px solid #232a1d;border-radius:10px">
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:0"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">Sync with other devices</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">OneDrive · TimeSink folder</div></div><button style="font-size:12px;color:#cfd6c4;">On <span style="color:#9aa391">›</span></button></div>
+      <div style="height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:10px;border-top:1px solid #232a1d"><div style="flex:1;min-width:0"><div style="font-size:13px;line-height:16px">This Mac is called</div><div style="font-size:11px;line-height:13px;color:#9aa391;margin-top:1px">Shown on combined reports</div></div><button style="font-size:12px;color:#cfd6c4;">MacBook Air <span style="color:#9aa391">›</span></button></div>
+    </div>
+  </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":440,"height":700}}'>
+class Component extends DCLogic {
+  state = { track: true, signin: true, evening: 1, last: 1 };
+  renderVals() {
+    const s = this.state;
+    const sw = (on) => ({ on, track: on ? '#75a826' : '#2b3125', x: on ? 16 : 2 });
+    const ev = ["8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm", "Off"], la = ["Off", "1h", "2h", "3h"];
+    return {
+      track: sw(s.track), signin: sw(s.signin), dim: s.track ? 1 : 0.45,
+      togTrack: () => this.setState({ track: !s.track }), togSignin: () => this.setState({ signin: !s.signin }),
+      evening: ev[s.evening], nextEvening: () => this.setState({ evening: (s.evening + 1) % ev.length }),
+      last: la[s.last], nextLast: () => this.setState({ last: (s.last + 1) % la.length }),
+      lasts: la.map((label, i) => ({ label, on: i === s.last, fw: i === s.last ? 600 : 400, fg: i === s.last ? '#eef2e6' : '#9aa391', bg: i === s.last ? '#2b3125' : 'transparent', pick: () => this.setState({ last: i }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

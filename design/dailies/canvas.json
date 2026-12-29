@@ -1,0 +1,137 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-30T12:00:00Z"
+  },
+  "title": "TimeSink gacha dailies",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 420,
+      "h": 620,
+      "title": "Today · with the Dailies card",
+      "is_interactive": true
+    },
+    "Dailies.dc.html": {
+      "x": 500,
+      "y": 0,
+      "w": 420,
+      "h": 620,
+      "title": "Dailies (open from the card)",
+      "is_interactive": true
+    },
+    "GameSetup.dc.html": {
+      "x": 1000,
+      "y": 0,
+      "w": 420,
+      "h": 620,
+      "title": "App settings · Gacha",
+      "is_interactive": true
+    },
+    "GameSetupOther.dc.html": {
+      "x": 1500,
+      "y": 0,
+      "w": 420,
+      "h": 620,
+      "title": "App settings · any other type",
+      "is_interactive": true
+    },
+    "Settings.dc.html": {
+      "x": 2000,
+      "y": 0,
+      "w": 420,
+      "h": 620,
+      "title": "Settings · Gacha dailies",
+      "is_interactive": true
+    },
+    "MacToday.dc.html": {
+      "x": 0,
+      "y": 1020,
+      "w": 440,
+      "h": 700,
+      "title": "Today · with the Dailies card",
+      "is_interactive": true
+    },
+    "MacDailies.dc.html": {
+      "x": 520,
+      "y": 1020,
+      "w": 440,
+      "h": 700,
+      "title": "Dailies (open from the card)",
+      "is_interactive": true
+    },
+    "MacGameSetup.dc.html": {
+      "x": 1040,
+      "y": 1020,
+      "w": 440,
+      "h": 700,
+      "title": "App settings · Gacha",
+      "is_interactive": true
+    },
+    "MacSettings.dc.html": {
+      "x": 1560,
+      "y": 1020,
+      "w": 440,
+      "h": 700,
+      "title": "Settings · Gacha dailies",
+      "is_interactive": true
+    },
+    "CardStates.dc.html": {
+      "x": 0,
+      "y": 2120,
+      "w": 920,
+      "h": 600,
+      "title": "Dailies card · other states"
+    },
+    "Reminders.dc.html": {
+      "x": 1000,
+      "y": 2120,
+      "w": 920,
+      "h": 680,
+      "title": "Notifications"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Dailies.dc.html",
+    "GameSetup.dc.html",
+    "GameSetupOther.dc.html",
+    "Settings.dc.html",
+    "MacToday.dc.html",
+    "MacDailies.dc.html",
+    "MacGameSetup.dc.html",
+    "MacSettings.dc.html",
+    "CardStates.dc.html",
+    "Reminders.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "x": 0,
+      "y": -260,
+      "text": "Windows",
+      "maxW": 2420
+    },
+    "t2": {
+      "kind": "title1",
+      "x": 0,
+      "y": 760,
+      "text": "Mac",
+      "maxW": 2000
+    },
+    "t3": {
+      "kind": "title1",
+      "x": 0,
+      "y": 1860,
+      "text": "Both",
+      "maxW": 1920
+    }
+  },
+  "designSystems": []
+}

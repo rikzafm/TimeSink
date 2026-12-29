@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App settings, Gacha</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#c6f26b;text-decoration:none}a:hover{color:#eef2e6}
+input::placeholder{color:#9aa391;opacity:1}
+.scroll{overflow-y:auto;scrollbar-width:none}
+</style>
+</helmet>
+<div style="width:440px;height:700px;box-sizing:border-box;background:#0a0c08;position:relative;overflow:hidden;font-family:-apple-system,'SF Pro Text','Helvetica Neue','Segoe UI',sans-serif;font-size:12px;line-height:15px;color:#eef2e6;font-variant-numeric:tabular-nums">
+  <div style="height:28px;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;padding-right:64px;background:#161912;border-bottom:1px solid #232a1d"><div style="display:flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:5px;background:#2b3125;font-weight:500"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#c6f26b" stroke-width="1.6"></circle><path d="M6 3.5V6l1.8 1" fill="none" stroke="#c6f26b" stroke-width="1.4" stroke-linecap="round"></path></svg><span>4h 36m</span></div></div>
+  <div style="position:absolute;top:30px;right:92px;width:14px;height:14px;background:#11140f;border-left:1px solid #2b3125;border-top:1px solid #2b3125;transform:rotate(45deg)"></div>
+  <div style="position:absolute;top:37px;left:20px;width:400px;height:640px;box-sizing:border-box;background:#11140f;border:1px solid #2b3125;border-radius:12px;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:none;height:50px;display:flex;align-items:center;gap:8px;padding:0 12px"><a href="MacDailies.dc.html" aria-label="Back" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#eef2e6"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg></a><h1 style="margin:0;flex:1;font-size:17px;font-weight:700">App settings</h1><span style="font-size:10px;color:#9aa391">Changes save as you make them</span></div>
+    <div class="scroll" style="flex:1;min-height:0;padding:4px 14px 10px">
+    <div style="display:flex;align-items:center;gap:12px;padding:6px 4px 14px"><span aria-hidden="true" style="width:48px;height:48px;box-sizing:border-box;flex:none;border-radius:12px;background:#141910;border:1px solid #232a1d;color:#d3a6ff;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center">H</span><div><div style="display:inline-block;padding:3px 8px;border:1px solid #c6f26b;border-radius:6px;font-size:18px;line-height:22px;font-weight:700">Honkai: Star Rail</div><div style="font-size:11px;color:#9aa391;margin-top:4px">163 h tracked · since Oct 2026</div></div></div>
+    <div style="background:#141910;border:1px solid #232a1d;border-radius:10px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:46px;box-sizing:border-box;border-top:0"><div style="flex:1;min-width:0"><div style="font-size:13px">Category</div><div style="font-size:11px;line-height:15px;color:#9aa391;margin-top:1px">Used by Year › Wrapped</div></div><div style="position:relative;flex:none"><button onClick="{{openMenu}}" aria-expanded="{{menu}}" style="display:flex;align-items:center;gap:6px;height:26px;box-sizing:border-box;padding:0 10px;border:1px solid #232a1d;border-radius:6px;background:#0e110b;font-size:12px;font-weight:500">{{kind}}<svg width="7" height="5" viewBox="0 0 7 5" aria-hidden="true"><path d="M0 0h7L3.5 5z" fill="#9aa391"></path></svg></button>
+            <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;z-index:5;right:0;top:30px;width:150px;box-sizing:border-box;border:1px solid #2b3125;border-radius:8px;background:#11140f;overflow:hidden"><sc-for list="{{kinds}}" as="k" hint-placeholder-count="2"><button onClick="{{k.pick}}" style="width:100%;height:28px;padding:0 10px;display:flex;align-items:center;gap:8px;color:{{k.fg}}">{{k.label}}</button></sc-for></div></sc-if></div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:46px;box-sizing:border-box;border-top:1px solid #232a1d"><div style="flex:1;min-width:0"><div style="font-size:13px">Foreground only</div><div style="font-size:11px;line-height:15px;color:#9aa391;margin-top:1px">Only track when focused in front</div></div><button aria-label="Foreground only" style="width:34px;height:20px;flex:none;border-radius:10px;background:#2b3125;position:relative"><span style="position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:#eef2e6"></span></button></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:46px;box-sizing:border-box;border-top:1px solid #232a1d"><div style="flex:1;min-width:0"><div style="font-size:13px">Icon</div><div style="font-size:11px;line-height:15px;color:#9aa391;margin-top:1px">Detected from the app</div></div><button style="font-size:12px;font-weight:600;color:#c6f26b">Change</button></div>
+    </div>
+    <sc-if value="{{gacha}}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px;font-size:10px;letter-spacing:.6px;color:#9aa391"><span>DAILIES</span></div>
+    <div style="background:#141910;border:1px solid #232a1d;border-radius:10px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:46px;box-sizing:border-box;border-top:0"><div style="flex:1;min-width:0"><div style="font-size:13px">Track dailies</div><div style="font-size:11px;line-height:15px;color:#9aa391;margin-top:1px">Shows on Today and in reminders</div></div><button onClick="{{togRemind}}" aria-label="Track dailies" aria-pressed="{{remind.on}}" style="width:34px;height:20px;flex:none;border-radius:11px;background:{{remind.track}};position:relative"><span style="position:absolute;top:2px;left:{{remind.x}}px;width:16px;height:16px;border-radius:8px;background:#eef2e6"></span></button></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:46px;box-sizing:border-box;border-top:1px solid #232a1d"><div style="flex:1;min-width:0"><div style="font-size:13px">Resets every day at</div><div style="font-size:11px;line-height:15px;color:{{timeFg}};margin-top:1px">{{timeSub}}</div></div><div style="flex:none;display:flex;border:1px solid {{timeBd}};border-radius:6px;background:#0e110b"><button onClick="{{hourBack}}" aria-label="One hour earlier" style="width:28px;height:24px;display:flex;align-items:center;justify-content:center;color:#cfd6c4"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 6h8"></path></svg></button><input aria-label="Daily reset, your local time" value="{{time}}" onChange="{{setTime}}" maxlength="8" style="width:56px;height:24px;box-sizing:border-box;padding:0;border:0;background:transparent;color:#eef2e6;font:inherit;font-weight:600;text-align:center"><button onClick="{{hourOn}}" aria-label="One hour later" style="width:28px;height:24px;display:flex;align-items:center;justify-content:center;color:#cfd6c4"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 6h8M6 2v8"></path></svg></button></div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:46px;box-sizing:border-box;border-top:1px solid #232a1d"><div style="flex:1;min-width:0"><div style="font-size:13px">Counts as done when</div><div style="font-size:11px;line-height:15px;color:#9aa391;margin-top:1px">{{modeHint}}</div></div><div style="position:relative;flex:none"><button onClick="{{openMode}}" aria-expanded="{{modeOpen}}" style="display:flex;align-items:center;gap:6px;height:26px;box-sizing:border-box;padding:0 10px;border:1px solid #232a1d;border-radius:6px;background:#0e110b;font-size:12px;font-weight:500">{{mode}}<svg width="7" height="5" viewBox="0 0 7 5" aria-hidden="true"><path d="M0 0h7L3.5 5z" fill="#9aa391"></path></svg></button>
+            <sc-if value="{{modeOpen}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;z-index:5;right:0;top:30px;width:150px;box-sizing:border-box;border:1px solid #2b3125;border-radius:8px;background:#11140f;overflow:hidden"><sc-for list="{{modes}}" as="k" hint-placeholder-count="2"><button onClick="{{k.pick}}" style="width:100%;height:28px;padding:0 10px;display:flex;align-items:center;gap:8px;color:{{k.fg}}">{{k.label}}</button></sc-for></div></sc-if></div></div>
+    </div>
+    </sc-if>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px;font-size:10px;letter-spacing:.6px;color:#9aa391"><span>MERGED APPS</span><button style="font-size:11px;font-weight:600;color:#c6f26b">Merge…</button></div>
+    <div style="background:#141910;border:1px solid #232a1d;border-radius:10px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 12px"><span style="width:7px;height:7px;flex:none;border-radius:7px;background:#c6f26b"></span><div style="flex:1"><div style="font-weight:600">Honkai: Star Rail</div><div style="font-size:10px;line-height:12px;color:#9aa391">Mac · main app</div></div><span style="color:#cfd6c4">163 h</span></div>
+    </div>
+    </div>
+    <div style="flex:none;border-top:1px solid #232a1d;padding:10px 14px;display:flex;gap:10px"><button style="flex:1;height:32px;border:1px solid #4a2a26;border-radius:8px;color:#ff8a7a;font-weight:600">Stop tracking</button><button style="flex:1;height:32px;border:1px solid #4a2a26;border-radius:8px;color:#ff8a7a;font-weight:600">Clear history…</button></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":440,"height":700}}'>
+class Component extends DCLogic {
+  state = { remind: true, kind: 'Gacha', menu: false, modeOpen: false, mode: 'I open it', time: '3:00 am' };
+  renderVals() {
+    const s = this.state, half = true;
+    const sw = (on) => ({ on, track: on ? '#75a826' : '#2b3125', x: on ? 16 : 2 });
+    const kinds = [["Other", "M5,5 L10,5 L10,10 L5,10 Z M14,5 L19,5 L19,10 L14,10 Z M5,14 L10,14 L10,19 L5,19 Z M14,14 L19,14 L19,19 L14,19 Z"], ["Game", "M7,8 L17,8 C20,8 21.5,11 21,15 C20.7,17.5 18.5,18 17.5,16.5 L16,15 L8,15 L6.5,16.5 C5.5,18 3.3,17.5 3,15 C2.5,11 4,8 7,8 Z M8,10.5 L8,13 M6.8,11.7 L9.2,11.7 M16.5,11 L16.6,11 M18,12.5 L18.1,12.5"], ["Gacha", "M12,3 L14,10 L21,12 L14,14 L12,21 L10,14 L3,12 L10,10 Z"], ["Social media", "M15.5,2 H3.5 A2.5,2.5 0 0 0 1,4.5 V15 L4,19.5 L7.5,15 H15.5 A2.5,2.5 0 0 0 18,12.5 V4.5 A2.5,2.5 0 0 0 15.5,2 Z M18,7 H21 A2,2 0 0 1 23,9 V16.5 L20,21.5 L16.5,17 H12"], ["Browsing", "M12,1 A11,11 0 1 0 12,23 A11,11 0 1 0 12,1 Z M16.2,7.4 L14.6,13.0 L7.4,16.2 L9.0,10.6 Z"], ["Coding", "M7,4.5 L0.8,11.2 L7,18 M17,4.5 L23.2,11.2 L17,18 M14.2,2 L9.8,20.5"], ["Productivity", "M6,1.5 H18 A4,4 0 0 1 22,5.5 V18.5 A4,4 0 0 1 18,22.5 H6 A4,4 0 0 1 2,18.5 V5.5 A4,4 0 0 1 6,1.5 Z M6.5,8.5 L8.5,10.5 L12,7 M14,9 H18 M6.5,15.5 L8.5,17.5 L12,14 M14,16 H18"], ["Entertainment", "M1,9 H23 V19 A2,2 0 0 1 21,21 H3 A2,2 0 0 1 1,19 Z M3.8,2.2 L22.2,5.8 L21.6,8.5 H1.5 Z M7.5,3 L6.2,8.5 M14,4.5 L13,8.5 M9.5,12.5 L15,15.5 L9.5,18.5 Z"]];
+    const p = (n) => String(n).padStart(2, '0');
+    const m = /^\s*(\d{1,2}):([0-5]\d)\s*(am|pm)?\s*$/i.exec(s.time);
+    let at = null;
+    if (m) {
+      let h = Number(m[1]);
+      if (m[3] && h >= 1 && h <= 12) h = h % 12 + (m[3].toLowerCase() === 'pm' ? 12 : 0); else if (m[3]) h = 99;
+      if (h < 24) at = h * 60 + Number(m[2]);
+    }
+    const show = (t) => half ? ((Math.floor(t / 60) + 11) % 12 + 1) + ':' + p(t % 60) + (t < 720 ? ' am' : ' pm') : p(Math.floor(t / 60)) + ':' + p(t % 60);
+    const wait = at === null ? 0 : (at - 1182 + 1440) % 1440;
+    const shift = (h) => () => { if (at !== null) this.setState({ time: show((at + h * 60 + 1440) % 1440) }); };
+    const fg = (on) => on ? '#c6f26b' : '#eef2e6';
+    return {
+      kind: s.kind, kindIcon: kinds.find((k) => k[0] === s.kind)[1], gacha: s.kind === 'Gacha', menu: s.menu, modeOpen: s.modeOpen, mode: s.mode,
+      openMenu: () => this.setState({ menu: !s.menu, modeOpen: false }), openMode: () => this.setState({ modeOpen: !s.modeOpen, menu: false }),
+      kinds: kinds.map(([label, icon]) => ({ label, icon: icon, fg: label === s.kind ? '#c6f26b' : '#9aa391', pick: () => this.setState({ kind: label, menu: false }) })),
+      modes: ['I open it', 'I play 10 min'].map((label) => ({ label, fg: fg(label === s.mode), pick: () => this.setState({ mode: label, modeOpen: false }) })),
+      modeHint: s.mode === 'I open it' ? 'Detected when it starts' : 'Detected while you play',
+      remind: sw(s.remind), togRemind: () => this.setState({ remind: !s.remind }),
+      time: s.time, setTime: (e) => this.setState({ time: e.target.value }), hourBack: shift(-1), hourOn: shift(1),
+      timeBd: at === null ? '#ffb86b' : '#232a1d', timeFg: at === null ? '#ffb86b' : '#9aa391',
+      timeSub: at === null ? 'Type a time like ' + show(180) : 'Your time · in ' + Math.floor(wait / 60) + 'h ' + p(wait % 60) + 'm'
+    };
+  }
+}
+</script>
+</body>
+</html>
