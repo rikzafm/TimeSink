@@ -14,8 +14,8 @@ public partial class App : Application
     private static readonly TimeSpan StandbyTimeout = TimeSpan.FromSeconds(10);
 
     private Mutex? _mutex;
-    private EventWaitHandle? _closeEvent, _showEvent;
-    private RegisteredWaitHandle? _closeWait, _showWait;
+    private EventWaitHandle? _closeEvent, _showEvent, _screenEvent;
+    private RegisteredWaitHandle? _closeWait, _showWait, _screenWait;
     private System.Diagnostics.Process? _parentProcess;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -113,6 +113,18 @@ public partial class App : Application
         _closeWait = ThreadPool.RegisterWaitForSingleObject(_closeEvent,
             (_, _) => Dispatcher.BeginInvoke(window.Close), null, Timeout.Infinite, false);
 
+        // A notification was clicked while this window shows: switch, and take the hand-off file away to say so.
+        _screenEvent = new EventWaitHandle(false, EventResetMode.AutoReset, FlyoutProtocol.ScreenEventName);
+        _screenWait = ThreadPool.RegisterWaitForSingleObject(_screenEvent, (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            try
+            {
+                if (FlyoutLaunchArgs.TryParseFileText(File.ReadAllText(FlyoutProtocol.HandoffPath), out var l) && window.SwitchScreen(l))
+                    File.Delete(FlyoutProtocol.HandoffPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }), null, Timeout.Infinite, false);
+
         if (standby)
         {
             // Wait (off-screen, already rendered) for the Agent's Show signal; give up unless asked to stay.
@@ -153,8 +165,10 @@ public partial class App : Application
     {
         _closeWait?.Unregister(null);
         _showWait?.Unregister(null);
+        _screenWait?.Unregister(null);
         _closeEvent?.Dispose();
         _showEvent?.Dispose();
+        _screenEvent?.Dispose();
         _parentProcess?.Dispose();
         if (_mutex is not null)
         {

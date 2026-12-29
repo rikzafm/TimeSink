@@ -140,6 +140,11 @@ public static class DeviceIdentity
         cmd.ExecuteNonQuery();
     }
 
+    /// <summary>
+    /// Deletes a device with its apps and everything recorded for them. An app of another device that is merged into one of them
+    /// stays: the first such app (tracked before retired) becomes the Main app of those that stay, as in "make main". A reset time
+    /// stored on a deleted app passes to the Main app that stays, when it is the newer one.
+    /// </summary>
     public static void DeleteDeviceHistory(Db db, string deviceId)
     {
         using var tx = db.Connection.BeginTransaction();
@@ -147,8 +152,34 @@ public static class DeviceIdentity
         {
             cmd.Transaction = tx;
             cmd.CommandText = $"""
+                CREATE TEMP TABLE heirs AS
+                SELECT old.id AS old_id,
+                       (SELECT m.id FROM apps m WHERE m.canonical_id = old.id AND m.device_id <> $id ORDER BY m.state = 'retired', m.id LIMIT 1) AS new_id
+                FROM apps old
+                WHERE old.device_id = $id AND EXISTS (SELECT 1 FROM apps m WHERE m.canonical_id = old.id AND m.device_id <> $id);
+                UPDATE apps SET
+                    kind = COALESCE((SELECT o.kind FROM heirs h JOIN apps o ON o.id = h.old_id WHERE h.new_id = apps.id), kind),
+                    is_background = (SELECT o.is_background FROM heirs h JOIN apps o ON o.id = h.old_id WHERE h.new_id = apps.id)
+                WHERE id IN (SELECT new_id FROM heirs);
+                UPDATE OR IGNORE goals SET app_id = (SELECT new_id FROM heirs WHERE old_id = goals.app_id) WHERE app_id IN (SELECT old_id FROM heirs);
+                UPDATE apps SET canonical_id = (SELECT new_id FROM heirs WHERE old_id IN (apps.id, apps.canonical_id))
+                WHERE id IN (SELECT old_id FROM heirs) OR canonical_id IN (SELECT old_id FROM heirs);
+                UPDATE apps SET canonical_id = NULL WHERE id IN (SELECT new_id FROM heirs);
+                DROP TABLE heirs;
+
+                INSERT INTO app_dailies (app_id, enabled, reset_minute, done_rule, updated_utc)
+                SELECT main.id, d.enabled, d.reset_minute, d.done_rule, d.updated_utc
+                FROM app_dailies d JOIN apps a ON a.id = d.app_id JOIN apps main ON main.id = a.canonical_id
+                WHERE a.device_id = $id AND main.device_id <> $id
+                ON CONFLICT(app_id) DO UPDATE SET enabled = excluded.enabled, reset_minute = excluded.reset_minute,
+                    done_rule = excluded.done_rule, updated_utc = excluded.updated_utc
+                WHERE excluded.updated_utc > app_dailies.updated_utc;
+
+                DELETE FROM icons WHERE app_id IN (SELECT id FROM apps WHERE device_id = $id);
+                DELETE FROM goals WHERE app_id IN (SELECT id FROM apps WHERE device_id = $id);
                 DELETE FROM sessions WHERE app_id IN (SELECT id FROM apps WHERE device_id = $id);
                 DELETE FROM daily_usage WHERE app_id IN (SELECT id FROM apps WHERE device_id = $id);
+                DELETE FROM app_dailies WHERE app_id IN (SELECT id FROM apps WHERE device_id = $id);
                 DELETE FROM apps WHERE device_id = $id;
                 DELETE FROM devices WHERE device_id = $id;
                 DELETE FROM settings WHERE key = '{Sync.SyncReader.FingerprintKeyPrefix}' || $id;

@@ -126,6 +126,15 @@ CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE goals    (app_id INTEGER NULL REFERENCES apps(id), kind TEXT NOT NULL CHECK (kind IN ('limit','target')),
                        seconds_per_day INTEGER NOT NULL, PRIMARY KEY (app_id, kind));
 CREATE TABLE ignored_suggestions (exe_path TEXT PRIMARY KEY COLLATE NOCASE, utc INTEGER NOT NULL);
+
+-- M006_AppDailies (decisions 205-207)
+CREATE TABLE app_dailies (
+  app_id       INTEGER PRIMARY KEY REFERENCES apps(id),
+  enabled      INTEGER NOT NULL DEFAULT 1,
+  reset_minute INTEGER NULL CHECK (reset_minute BETWEEN 0 AND 1439),   -- local minutes after midnight
+  done_rule    TEXT NOT NULL DEFAULT 'open' CHECK (done_rule IN ('open','play10')),
+  updated_utc  INTEGER NOT NULL DEFAULT 0                              -- last write wins, in a group and in sync
+);
 ```
 
 **Rules**
@@ -133,7 +142,7 @@ CREATE TABLE ignored_suggestions (exe_path TEXT PRIMARY KEY COLLATE NOCASE, utc 
 * Merged apps: reports group by `COALESCE(canonical_id, id)`. Sessions always keep the real `app_id`.
 * "Retired" apps keep history but are **excluded from all totals** and from the library's main list (shown in a separate "Retired" section; Restore flips `state` back to `tracked`).
 * "Combined app time" in the UI is the **sum across apps** (time can exceed wall-clock). Label it as such.
-* Only the Agent writes `sessions`/`daily_usage`. The UI may write `apps`, `goals`, `settings`, `ignored_suggestions` and then sends `reloadApps` to the Agent.
+* Only the Agent writes `sessions`/`daily_usage`. The UI may write `apps`, `app_dailies`, `goals`, `settings`, `ignored_suggestions` and then sends `reloadApps` to the Agent.
 
 ### 5.1 Settings keys (defaults)
 
@@ -155,6 +164,11 @@ CREATE TABLE ignored_suggestions (exe_path TEXT PRIMARY KEY COLLATE NOCASE, utc 
 | `ui.instantOpen` | bool | `false` | keep UI warm (≈40 MB) |
 | `alerts.goals` | bool | `true` | |
 | `alerts.weekly` | bool | `false` | |
+| `dailies.enabled` | bool | `true` | Track dailies on this device; nothing shows until a Gacha app exists |
+| `dailies.evening` | `20:00\|21:00\|22:00\|23:00\|Off` | `21:00` | Evening reminder |
+| `dailies.lastCall` | `0\|1\|2\|3` | `1` | Last call, hours before a reset; `0` is off |
+| `dailies.remindLater` | bool | `true` | show a reminder that was missed at sign-in (PC) or on wake (Mac) |
+| `dailies.folded` / `dailies.skipped` / `dailies.sent` | | | internal: card folded, games not offered in the setup card, reminders already shown |
 | `backup.mode` | `Off\|Daily\|Weekly` | `Daily` | |
 | `backup.folder` | path | `%LocalAppData%\TimeSink\backups` | |
 | `backup.lastUtc` | int | `0` | |
@@ -239,6 +253,7 @@ Default theme `pulse-dark`. Tokens (hex): `surface #11140f`, `surfaceAlt #181d13
 * Three stat tiles: First app opened · Longest session (duration + app icon) · vs yesterday-by-now (uptime delta in minutes).
 * App rows (sorted by today's time): icon, name, status line (`Running · 1h 02m session` / `Closed 11:12 am`), today's time, 24-hour mini timeline strip of its sessions. Tap to expand: session list (`8:00 am → 12:09 pm · 4h 09m`) and comparison vs 7-day average.
 * **Early-morning state:** while today's uptime is **< 1 h**, show the "Good morning · tracking since you signed in at H:MM" caption and the hint that the typical-day dotted line fills in as the day goes on.
+* **Dailies card** (decision 205, boards in `design/dailies/`), between the tiles and the untracked-apps card, on the live day only: the Gacha games not opened since their last reset with the time left, and the names of the done ones. It folds, and turns to the warning colour in the last hour before a reset. Games never set up are offered in a **setup card** in the same place. Its title opens the **Dailies screen** (`DailiesView`): next reset, done, next reminder, and seven Game days per game.
 * **Untracked-running-apps card** ("N running apps aren't tracked", per-app **Track** buttons that add the app immediately; "Not this one" dismisses) shows **any time** such apps exist and `tracking.suggestApps` is on, above a "Tracked today" list. The footer then reads "Only apps you pick are recorded".
 
 **Week** (`WeekView`, board `PulseWeek`) — per the "C · Pulse" board: caption + total, 7 single-colour columns (Mon-first per `week.start`; the current day in accent) with the axis labels, a **20-week heat grid** (140 cells, heat ramp) with a **N-day streak** label, and per-app rows (letter tile, name, week total, 10-point sparkline). A streak day = any tracked app had time that local day (above `minSessionSeconds`); today does not break the streak until it ends without time. Footer shows "Last backup · N days ago".
@@ -268,6 +283,7 @@ Default theme `pulse-dark`. Tokens (hex): `surface #11140f`, `surfaceAlt #181d13
 * Sections and rows (label · description · kind), rendered declaratively from a settings catalogue (id, label, description, kind = `switch | segmented | button | info`, current value):
   * **General:** Start with Windows (switch); Week starts on (Mon/Sun/Sat).
   * **Tracking:** Pause while the PC sleeps; Keep counting when locked; Ignore short sessions (5s/15s/30s); Suggest apps I use.
+  * **Gacha dailies:** Track dailies on this PC; Evening reminder; Last call; Remind me at sign-in; Games (opens the Dailies screen). A game's own reset time and Done rule are in its App settings, while its type is Gacha.
   * **Appearance:** Theme (Dark/Light/System, "follows Windows when set to System"); Accent (Lime/Blue/Pink); Compact lists.
   * **Notifications:** Goal and limit alerts; Weekly summary.
   * **Backup and data:** Automatic backup (Off/Daily/Weekly, "keeps the last 7 plus one per month"); Back up now ("Last backup: N days ago"); Restore from backup (Choose file…); Export all data (CSV or JSON); Delete all history (danger).

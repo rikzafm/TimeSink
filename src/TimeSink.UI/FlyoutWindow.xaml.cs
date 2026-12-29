@@ -59,7 +59,8 @@ public partial class FlyoutWindow : Window
         }
         SourceInitialized += OnSourceInitialized;
         ContentRendered += OnContentRendered;
-        Deactivated += (_, _) => { if (_revealed && !KeepOpen && !TestKeepOpenActive) Close(); };
+        Deactivated += (_, _) => { if (_revealed && !KeepOpen && !TestKeepOpenActive && DateTime.UtcNow >= _switchedUntil) Close(); };
+        Closing += (_, _) => _closing = true;
         PreviewKeyDown += OnFlyoutPreviewKeyDown;
         SettingsButton.Click += (_, _) => ToggleSettings();
         AddAppButton.Click += (_, _) => ShowAddApp();
@@ -155,7 +156,7 @@ public partial class FlyoutWindow : Window
     // Built on first visit only.
     private UIElement CreateBody(ShellTab tab) => tab switch
     {
-        ShellTab.Today => new TodayView(_dbPath, _themes, Live, ShowAppDetail, ShowAppSettings),
+        ShellTab.Today => new TodayView(_dbPath, _themes, Live, ShowAppDetail, ShowAppSettings, ShowDailies),
         ShellTab.Week => new WeekView(_dbPath, _themes, Live, OpenDayInToday, ShowAppDetail),
         ShellTab.Month => new MonthView(_dbPath, _themes, Live, this, ShowAppDetail),
         ShellTab.Year => new YearView(_dbPath, _themes, Live, ShowAppDetail),
@@ -478,19 +479,72 @@ public partial class FlyoutWindow : Window
         SetOverlay(new AppDetailView(_dbPath, _themes, Live, appId, () => SetOverlay(null), initialRange, initialAnchor));
 
     // App-specific settings opened from Today row action pill
-    private void ShowAppSettings(long appId)
+    private void ShowAppSettings(long appId) => ShowAppSettings(appId, null);
+
+    /// <param name="under">The screen closing the settings returns to; null for the tab.</param>
+    private void ShowAppSettings(long appId, UIElement? under)
     {
-        var addApp = new AddAppView(_themes, _dbPath, () =>
+        void Back()
         {
-            SetOverlay(null);
+            SetOverlay(under);
             Live.NotifyDataChanged();
-        });
-        addApp.ShowAppSettingsDirect(appId, () =>
-        {
-            SetOverlay(null);
-            Live.NotifyDataChanged();
-        });
+        }
+        var addApp = new AddAppView(_themes, _dbPath, Back);
+        addApp.ShowAppSettingsDirect(appId, Back);
         SetOverlay(addApp);
+    }
+
+    // ---- the Dailies screen: from the card on Today, from Settings > Games, and from a notification ----
+
+    private DailiesView? _dailies;
+
+    public void ShowDailies()
+    {
+        _dailies ??= new DailiesView(_dbPath, _themes, Live, CloseDailies, id => ShowAppSettings(id, _dailies), () => ShowReminderSettings());
+        SetOverlay(_dailies);
+    }
+
+    /// <summary>Its way back says Today, so that is where it leads, also when it was opened over another tab.</summary>
+    private void CloseDailies() => SwitchToTab(ShellTab.Today);
+
+    private bool _settingsOverDailies; // Settings was opened by "Reminders": closing it returns to the Dailies screen
+
+    private void ShowReminderSettings()
+    {
+        _settings ??= new SettingsView(_themes, _dbPath, () => ToggleSettings(), ShowDailies);
+        _settingsOverDailies = true;
+        SetOverlay(_settings);
+        _settings.ScrollToSection(SettingsCatalogue.Dailies);
+    }
+
+    private void CloseSettings()
+    {
+        var back = _settingsOverDailies;
+        _settingsOverDailies = false;
+        if (back) ShowDailies();
+        else SetOverlay(null);
+        RefreshActiveBody(); // a switch may have changed what Today shows
+    }
+
+    /// <summary>
+    /// The Agent asks a flyout that is showing for another screen (a notification was clicked). False when the window is on its way
+    /// out; the Agent then opens a new one.
+    /// </summary>
+    public bool SwitchScreen(FlyoutLaunchArgs launch)
+    {
+        if (_closing || !_revealed) return false;
+        _switchedUntil = DateTime.UtcNow.AddSeconds(1); // the click took the focus away, and that must not close the flyout now
+        OpenLaunchScreen(launch);
+        Activate();
+        return true;
+    }
+
+    private bool _closing;
+    private DateTime _switchedUntil = DateTime.MinValue;
+
+    private void OpenLaunchScreen(FlyoutLaunchArgs launch)
+    {
+        if (launch.Screen == FlyoutLaunchArgs.DailiesScreen) ShowDailies();
     }
 
     private SettingsView? _settings;
@@ -502,10 +556,11 @@ public partial class FlyoutWindow : Window
         if (_settings is not null && (ReferenceEquals(Overlay.Content, _settings) || ReferenceEquals(Body.Content, _settings)))
         {
             if (_settings.TryCloseSubView()) return;
-            SetOverlay(null);
+            CloseSettings();
             return;
         }
-        _settings ??= new SettingsView(_themes, _dbPath, () => ToggleSettings());
+        _settings ??= new SettingsView(_themes, _dbPath, () => ToggleSettings(), ShowDailies);
+        _settingsOverDailies = false;
         SetOverlay(_settings);
     }
     private void OnSourceInitialized(object? sender, EventArgs e)
@@ -536,6 +591,7 @@ public partial class FlyoutWindow : Window
         Activate();
         (Body.Content as TodayView)?.ResetToToday(); // the flyout opens on the live day
         RefreshActiveBody(); // data went stale while waiting off-screen
+        OpenLaunchScreen(launch);
         // Report once the move has been processed and the frame is idle.
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, () =>
             StartupTrace.FlushRevealed((DateTime.Now - signalled).TotalMilliseconds));
@@ -575,6 +631,7 @@ public partial class FlyoutWindow : Window
         }
         Activate();
         StartupTrace.FlushShown();
+        OpenLaunchScreen(_launch); // after the first frame, like the data
     }
 
 
@@ -687,6 +744,13 @@ public partial class FlyoutWindow : Window
 
     private void HandleEscape()
     {
+        // A reset time is never blanked: Esc brings the stored one back first
+        if (Keyboard.FocusedElement is Controls.ResetTimeBox reset)
+        {
+            reset.Restore();
+            return;
+        }
+
         // Two-step text input handling
         if (Keyboard.FocusedElement is TextBox tb)
         {
@@ -727,7 +791,7 @@ public partial class FlyoutWindow : Window
         if (Overlay.Content is SettingsView settings)
         {
             if (settings.TryCloseSubView()) return;
-            SetOverlay(null);
+            CloseSettings();
             return;
         }
 
@@ -743,6 +807,12 @@ public partial class FlyoutWindow : Window
         {
             if (detail.TryGoBack()) return;
             SetOverlay(null);
+            return;
+        }
+
+        if (Overlay.Content is DailiesView)
+        {
+            CloseDailies();
             return;
         }
 

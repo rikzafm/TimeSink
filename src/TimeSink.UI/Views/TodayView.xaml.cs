@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using TimeSink.Core.Apps;
+using TimeSink.Core.Dailies;
 using TimeSink.Core.Theming;
 using TimeSink.Core.Usage;
 using TimeSink.UI.Controls;
@@ -41,6 +42,8 @@ public partial class TodayView : UserControl, ILiveView
     private readonly Dictionary<long, (TextBlock Time, TextBlock Status, TodayAppRow Row)> _rowViews = new();
 
     private readonly UntrackedCardView _untracked;
+    private readonly DailiesCardView _dailies;
+    private DailiesCard? _dailiesCard;
     private TodayResult? _result;
     private int _sinceRefresh;
     private DateOnly? _day;   // null = the live day; otherwise a past day being browsed
@@ -96,7 +99,7 @@ public partial class TodayView : UserControl, ILiveView
 
     private readonly Action<long>? _showAppSettings;
 
-    public TodayView(string dbPath, ThemeService themes, LiveState live, Action<long>? showAppDetail = null, Action<long>? showAppSettings = null)
+    public TodayView(string dbPath, ThemeService themes, LiveState live, Action<long>? showAppDetail = null, Action<long>? showAppSettings = null, Action? showDailies = null)
     {
         _dbPath = dbPath;
         _themes = themes;
@@ -110,6 +113,8 @@ public partial class TodayView : UserControl, ILiveView
         _untracked =new UntrackedCardView(dbPath, themes, Refresh);
         _untracked.Rendered += UpdateTrackedHeader;
         UntrackedHost.Children.Add(_untracked);
+        _dailies = new DailiesCardView(dbPath, themes, Refresh, () => showDailies?.Invoke());
+        DailiesHost.Children.Add(_dailies);
         StyleTip(_tip);
         Chart.ToolTip = _tip;
         ToolTipService.SetInitialShowDelay(Chart, 80);
@@ -231,12 +236,13 @@ public partial class TodayView : UserControl, ILiveView
         _sinceRefresh = 0;
         var day = _day;
         var applied = await _loader.Refresh(
-            c => (Result: TodayQuery.Run(c, day), WeekStart: c.WeekStartDay), // no DB yet: keep the empty state
+            c => (Result: TodayQuery.Run(c, day), WeekStart: c.WeekStartDay, Dailies: day is null ? DailiesCard.Load(c) : null), // no DB yet: keep the empty state
             r =>
             {
                 _result = r.Result;
                 _first = r.Result.FirstTracked;
                 _weekStart = r.WeekStart;
+                _dailiesCard = r.Dailies;
             });
         if (!applied) return;
         LoadDeviceInfo();
@@ -253,6 +259,7 @@ public partial class TodayView : UserControl, ILiveView
             Load();
             return;
         }
+        if (_dailies.Tick(_loader.Now.ToUnixTimeSeconds())) { Load(); return; } // a Daily reset passed
         UpdateLive();
     }
 
@@ -385,6 +392,9 @@ public partial class TodayView : UserControl, ILiveView
             : Str(StringKeys.TileNone);
         TileVs.Text = Str(StringKeys.TileVsYesterdayValue, UsageText.SignedHoursMinutes(r.UptimeVsYesterdaySeconds));
         TileVs.SetResourceReference(TextBlock.ForegroundProperty, r.UptimeVsYesterdaySeconds >= 0 ? "Brush.Accent" : "Brush.Warning");
+
+        // The card is about now and about every device: a past day hides it, the Device scope and the Games filter do not.
+        _dailies.Update(live ? _dailiesCard : null, _loader.Now.ToUnixTimeSeconds(), id => IsLocalDevice(id) ? null : GetDeviceName(id, isLocal: false));
 
         BuildRows(r);
         Empty.Visibility = r.Apps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;

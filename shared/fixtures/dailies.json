@@ -1,0 +1,1567 @@
+{
+  "name": "dailies",
+  "description": "Which Dailies are left or done, the current Game day, the last seven Game days, and which reminders are due",
+  "timeZoneId": "UTC",
+  "devices": [
+    {"id": "pc", "name": "Windows PC", "platform": "windows", "isLocal": true},
+    {"id": "mac", "name": "MacBook Air", "platform": "macos", "isLocal": false}
+  ],
+  "cases": [
+    {
+      "name": "one-left-one-done",
+      "description": "A Session before the reset counts for the previous Game day only",
+      "now": "2026-12-30T19:00:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-29T20:00:00Z", "end": "2026-12-29T20:30:00Z"},
+        {"app": 2, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentLeft"]
+          }
+        ],
+        "done": [
+          {
+            "app": 2,
+            "name": "Honkai: Star Rail",
+            "playing": false,
+            "playedSeconds": 300,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T03:00:00Z",
+            "nextReset": "2026-12-31T03:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "one-second-before-the-reset",
+      "description": "The Game day that is about to end is still the current one",
+      "now": "2026-12-31T01:59:59Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 300,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "at-the-reset",
+      "description": "At the reset itself the new Game day has begun and the Daily is left again",
+      "now": "2026-12-31T02:00:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2027-01-01T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-31T02:00:00Z",
+            "nextReset": "2027-01-01T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "reset-at-midnight",
+      "description": "A reset at 00:00; the Session that crosses it counts on both sides",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 0}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-29T23:50:00Z", "end": "2026-12-30T00:10:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T00:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 600,
+            "openedAt": "2026-12-29T23:50:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T00:00:00Z",
+            "nextReset": "2026-12-31T00:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "reset-in-the-evening",
+      "description": "A reset at 20:00: the current Game day began yesterday evening",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 1200}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-29T21:00:00Z", "end": "2026-12-29T21:30:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-30T20:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 1800,
+            "openedAt": "2026-12-29T21:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-29T20:00:00Z",
+            "nextReset": "2026-12-30T20:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "dst-23-hour-game-day",
+      "description": "Clocks go forward inside the Game day, which lasts 23 hours",
+      "timeZoneId": "America/New_York",
+      "now": "2026-03-08T03:30:00-04:00",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 240}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-03-07T05:00:00-05:00", "end": "2026-03-07T05:10:00-05:00"}
+      ],
+      "expected": {
+        "nextReset": "2026-03-08T04:00:00-04:00",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 600,
+            "openedAt": "2026-03-07T05:00:00-05:00",
+            "device": "pc",
+            "gameDayStart": "2026-03-07T04:00:00-05:00",
+            "nextReset": "2026-03-08T04:00:00-04:00",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "dst-skipped-reset-not-yet",
+      "description": "A reset at 02:30 does not exist on this date and moves to 03:30; one second before it the old Game day still runs",
+      "timeZoneId": "America/New_York",
+      "now": "2026-03-08T03:29:59-04:00",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 150}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-03-08T03:00:00-04:00", "end": "2026-03-08T03:10:00-04:00"}
+      ],
+      "expected": {
+        "nextReset": "2026-03-08T03:30:00-04:00",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 600,
+            "openedAt": "2026-03-08T03:00:00-04:00",
+            "device": "pc",
+            "gameDayStart": "2026-03-07T02:30:00-05:00",
+            "nextReset": "2026-03-08T03:30:00-04:00",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "dst-skipped-reset-passed",
+      "description": "The moved reset passes at 03:30, and the next one is at 02:30 again",
+      "timeZoneId": "America/New_York",
+      "now": "2026-03-08T03:30:00-04:00",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 150}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-03-08T03:00:00-04:00", "end": "2026-03-08T03:10:00-04:00"}
+      ],
+      "expected": {
+        "nextReset": "2026-03-09T02:30:00-04:00",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-03-08T03:30:00-04:00",
+            "nextReset": "2026-03-09T02:30:00-04:00",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "dst-25-hour-game-day",
+      "description": "Clocks go back inside the Game day, which lasts 25 hours; a Session that starts at the reset is in it",
+      "timeZoneId": "America/New_York",
+      "now": "2026-11-01T03:30:00-05:00",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 240}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-10-31T04:00:00-04:00", "end": "2026-10-31T04:05:00-04:00"}
+      ],
+      "expected": {
+        "nextReset": "2026-11-01T04:00:00-05:00",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 300,
+            "openedAt": "2026-10-31T04:00:00-04:00",
+            "device": "pc",
+            "gameDayStart": "2026-10-31T04:00:00-04:00",
+            "nextReset": "2026-11-01T04:00:00-05:00",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "dst-repeated-reset",
+      "description": "01:30 happens twice; the reset is the first one, so the second pass is already in the new Game day",
+      "timeZoneId": "America/New_York",
+      "now": "2026-11-01T01:30:00-05:00",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 90}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-11-01T01:10:00-04:00", "end": "2026-11-01T01:20:00-04:00"}
+      ],
+      "expected": {
+        "nextReset": "2026-11-02T01:30:00-05:00",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-11-01T01:30:00-04:00",
+            "nextReset": "2026-11-02T01:30:00-05:00",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "open-across-the-reset",
+      "description": "Open: a game still running from before the reset is done the moment the reset passes, and shows when it was opened",
+      "now": "2026-12-31T02:00:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T23:10:00Z", "end": null}
+      ],
+      "expected": {
+        "nextReset": "2027-01-01T02:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": true,
+            "playedSeconds": 0,
+            "openedAt": "2026-12-30T23:10:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-31T02:00:00Z",
+            "nextReset": "2027-01-01T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "closed-after-the-reset",
+      "description": "Open: a Session that crossed the reset and has ended since still counts",
+      "now": "2026-12-31T10:00:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T23:10:00Z", "end": "2026-12-31T02:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2027-01-01T02:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 300,
+            "openedAt": "2026-12-30T23:10:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-31T02:00:00Z",
+            "nextReset": "2027-01-01T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "closed-at-the-reset",
+      "description": "Open: a Session that ended exactly at the reset does not count for the new Game day",
+      "now": "2026-12-31T10:00:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T23:10:00Z", "end": "2026-12-31T02:00:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2027-01-01T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-31T02:00:00Z",
+            "nextReset": "2027-01-01T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "open-for-days",
+      "description": "Open: a game never closed is done in every Game day it was open in",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-28T10:00:00Z", "end": null}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": true,
+            "playedSeconds": 63720,
+            "openedAt": "2026-12-28T10:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "done", "done", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "opened-this-second",
+      "description": "Open: a game opened at this very second is done",
+      "now": "2026-12-30T12:00:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": null}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": true,
+            "playedSeconds": 0,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "play10-across-the-reset-599",
+      "description": "Play 10 minutes: only the time after the reset counts, and 599 seconds is not enough",
+      "now": "2026-12-31T02:09:59Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "rule": "play10"}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T23:10:00Z", "end": null}
+      ],
+      "expected": {
+        "nextReset": "2027-01-01T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": true,
+            "playedSeconds": 599,
+            "openedAt": "2026-12-30T23:10:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-31T02:00:00Z",
+            "nextReset": "2027-01-01T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "play10-across-the-reset-600",
+      "description": "Play 10 minutes: done 600 seconds after the reset",
+      "now": "2026-12-31T02:10:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "rule": "play10"}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T23:10:00Z", "end": null}
+      ],
+      "expected": {
+        "nextReset": "2027-01-01T02:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": true,
+            "playedSeconds": 600,
+            "openedAt": "2026-12-30T23:10:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-31T02:00:00Z",
+            "nextReset": "2027-01-01T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "done", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "play10-599-seconds",
+      "description": "Play 10 minutes: a closed Session of 599 seconds is not enough",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "rule": "play10"}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:09:59Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 599,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "play10-adds-sessions-to-600",
+      "description": "Play 10 minutes: separate Sessions add up to 600 seconds",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "rule": "play10"}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:04:00Z"},
+        {"app": 1, "start": "2026-12-30T15:00:00Z", "end": "2026-12-30T15:06:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 600,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "play10-history",
+      "description": "Play 10 minutes: past Game days follow the same rule; 5 minutes is a missed day",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "rule": "play10"}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-27T12:00:00Z", "end": "2026-12-27T12:30:00Z"},
+        {"app": 1, "start": "2026-12-28T12:00:00Z", "end": "2026-12-28T12:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "done", "missed", "missed", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "merged-apps-overlap",
+      "description": "Play 10 minutes: two Merged apps open together count once (540 seconds, not 660)",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Launcher", "mainId": 1}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "rule": "play10"}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:06:00Z"},
+        {"app": 2, "start": "2026-12-30T12:04:00Z", "end": "2026-12-30T12:09:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 540,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "devices-overlap",
+      "description": "Play 10 minutes: the same game open on both devices together counts once",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Blue Archive", "device": "mac", "mainId": 1}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "rule": "play10"}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:06:00Z"},
+        {"app": 2, "start": "2026-12-30T12:04:00Z", "end": "2026-12-30T12:09:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 540,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "opened-on-the-other-device",
+      "description": "A Session on the other device counts, and that device is named",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Blue Archive", "device": "mac", "mainId": 1}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 2, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 300,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "mac",
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "opened-on-both-devices",
+      "description": "Opened on both: this device and its own first Session are shown, though the other was earlier",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Blue Archive", "device": "mac", "mainId": 1}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 2, "start": "2026-12-30T09:00:00Z", "end": "2026-12-30T09:05:00Z"},
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [],
+        "done": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 600,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "other-device-not-merged",
+      "description": "A game that is not merged with its copy on the other device does not see its Sessions",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Blue Archive", "device": "mac"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 2, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "retired-app",
+      "description": "A Retired app has no Daily, though its reset time is stored",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive", "retired": true}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "expected": {"nextReset": null, "left": [], "done": []}
+    },
+    {
+      "name": "type-is-not-gacha",
+      "description": "An app whose type was changed away from Gacha has no Daily, whatever it is called",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive", "kind": "Game"},
+        {"id": 2, "name": "Genshin Impact", "kind": "Other"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "expected": {"nextReset": null, "left": [], "done": []}
+    },
+    {
+      "name": "turned-off-or-no-reset-time",
+      "description": "No Daily while tracking dailies is off for the game, or while no reset time is set",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"},
+        {"id": 3, "name": "Zenless Zone Zero"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "enabled": false},
+        {"app": 2, "resetMinute": null}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "expected": {"nextReset": null, "left": [], "done": []}
+    },
+    {
+      "name": "added-three-days-ago",
+      "description": "Game days that ended before the app was added are blank; the one it was added in counts",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive", "added": "2026-12-27T19:42:00Z"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-28T10:00:00Z", "end": "2026-12-28T10:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["blank", "blank", "blank", "missed", "done", "missed", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "added-exactly-at-a-reset",
+      "description": "The Game day that ended the moment the app was added is blank",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive", "added": "2026-12-28T02:00:00Z"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["blank", "blank", "blank", "blank", "missed", "missed", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "newest-row-of-the-group-wins",
+      "description": "The stored row changed last decides for the group, even when a Merged app holds it",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Launcher", "mainId": 1}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "updatedUtc": 10},
+        {"app": 2, "resetMinute": 300, "updatedUtc": 20}
+      ],
+      "sessions": [],
+      "expected": {
+        "nextReset": "2026-12-31T05:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T05:00:00Z",
+            "nextReset": "2026-12-31T05:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "equal-rows-the-main-app-wins",
+      "description": "When two rows were changed in the same second the Main app decides",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Launcher", "mainId": 2},
+        {"id": 2, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 300, "updatedUtc": 20},
+        {"app": 2, "resetMinute": 120, "updatedUtc": 20}
+      ],
+      "sessions": [],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 2,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentLeft"]
+          }
+        ],
+        "done": []
+      }
+    },
+    {
+      "name": "display-order",
+      "description": "Left: soonest reset first, then name. Done: name, whatever the reset. The next reset is the soonest one left",
+      "now": "2026-12-30T19:42:00Z",
+      "apps": [
+        {"id": 1, "name": "Zenless Zone Zero"},
+        {"id": 2, "name": "Blue Archive"},
+        {"id": 3, "name": "Arknights"},
+        {"id": 4, "name": "Wuthering Waves"},
+        {"id": 5, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180},
+        {"app": 3, "resetMinute": 180},
+        {"app": 4, "resetMinute": 1200},
+        {"app": 5, "resetMinute": 180}
+      ],
+      "sessions": [
+        {"app": 4, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"},
+        {"app": 5, "start": "2026-12-30T13:00:00Z", "end": "2026-12-30T13:05:00Z"}
+      ],
+      "expected": {
+        "nextReset": "2026-12-31T02:00:00Z",
+        "left": [
+          {
+            "app": 1,
+            "name": "Zenless Zone Zero",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T02:00:00Z",
+            "nextReset": "2026-12-31T02:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentLeft"]
+          },
+          {
+            "app": 3,
+            "name": "Arknights",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T03:00:00Z",
+            "nextReset": "2026-12-31T03:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentLeft"]
+          },
+          {
+            "app": 2,
+            "name": "Blue Archive",
+            "playing": false,
+            "playedSeconds": 0,
+            "openedAt": null,
+            "device": null,
+            "gameDayStart": "2026-12-30T03:00:00Z",
+            "nextReset": "2026-12-31T03:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentLeft"]
+          }
+        ],
+        "done": [
+          {
+            "app": 5,
+            "name": "Honkai: Star Rail",
+            "playing": false,
+            "playedSeconds": 300,
+            "openedAt": "2026-12-30T13:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-30T03:00:00Z",
+            "nextReset": "2026-12-31T03:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          },
+          {
+            "app": 4,
+            "name": "Wuthering Waves",
+            "playing": false,
+            "playedSeconds": 300,
+            "openedAt": "2026-12-30T12:00:00Z",
+            "device": "pc",
+            "gameDayStart": "2026-12-29T20:00:00Z",
+            "nextReset": "2026-12-30T20:00:00Z",
+            "cells": ["missed", "missed", "missed", "missed", "missed", "missed", "currentDone"]
+          }
+        ]
+      }
+    }
+  ],
+  "reminderCases": [
+    {
+      "name": "evening-several",
+      "description": "Evening reminder with two Dailies left: shown once, at its time",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T20:59:30Z", "notice": null, "status": "2 dailies left, next reset 02:00", "next": "2026-12-30T21:00:00Z"},
+        {
+          "now": "2026-12-30T21:00:00Z",
+          "notice": {"title": "2 dailies left", "body": "Resets: Blue Archive 02:00, Honkai: Star Rail 03:00."},
+          "status": "2 dailies left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
+        },
+        {"now": "2026-12-30T21:00:30Z", "notice": null, "status": "2 dailies left, next reset 02:00", "next": "2026-12-31T01:00:00Z"}
+      ]
+    },
+    {
+      "name": "evening-one",
+      "description": "Only the game that is left is listed",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [
+        {"app": 2, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T21:00:10Z",
+          "notice": {"title": "1 daily left", "body": "Blue Archive resets at 02:00."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "nothing-left",
+      "description": "Nothing is sent when every Daily is done; the next reminder is the evening after the reset",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T20:00:00Z", "notice": null, "status": "1 daily done, next reset 02:00", "next": "2026-12-31T21:00:00Z"},
+        {"now": "2026-12-30T21:00:00Z", "notice": null, "status": "1 daily done, next reset 02:00", "next": "2026-12-31T21:00:00Z"}
+      ]
+    },
+    {
+      "name": "all-done-status",
+      "description": "The tooltip line when several are done",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"},
+        {"app": 2, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T21:00:00Z", "notice": null, "status": "All 2 dailies done, next reset 02:00", "next": "2026-12-31T21:00:00Z"}
+      ]
+    },
+    {
+      "name": "last-call-one",
+      "description": "Last call one hour before the reset, once",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-31T00:59:59Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-31T01:00:00Z"},
+        {
+          "now": "2026-12-31T01:00:00Z",
+          "notice": {"title": "Blue Archive resets in 1h 00m", "body": "You haven't opened it since the last reset."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2027-01-01T01:00:00Z"
+        },
+        {"now": "2026-12-31T01:00:30Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2027-01-01T01:00:00Z"}
+      ]
+    },
+    {
+      "name": "last-call-within-the-minute",
+      "description": "The time left is rounded up to whole minutes, so a check 20 seconds late still reads 1h 00m",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-31T01:00:20Z",
+          "notice": {"title": "Blue Archive resets in 1h 00m", "body": "You haven't opened it since the last reset."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2027-01-01T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "last-call-play10",
+      "description": "Last call for a game that needs 10 minutes and had 5",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "rule": "play10"}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-31T01:00:00Z",
+          "notice": {"title": "Blue Archive resets in 1h 00m", "body": "You haven't played 10 minutes since the last reset."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2027-01-01T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "last-call-several",
+      "description": "Games due in the same check share one last call",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-31T01:00:00Z",
+          "notice": {"title": "2 dailies reset soon", "body": "Resets: Blue Archive 02:00, Honkai: Star Rail 02:00."},
+          "status": "2 dailies left, next reset 02:00",
+          "next": "2027-01-01T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "last-call-three-hours",
+      "description": "The last call follows the chosen number of hours",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "Off", "lastCall": 3, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T22:59:59Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-30T23:00:00Z"},
+        {
+          "now": "2026-12-30T23:00:00Z",
+          "notice": {"title": "Blue Archive resets in 3h 00m", "body": "You haven't opened it since the last reset."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2026-12-31T23:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "played-after-the-evening-reminder",
+      "description": "A game opened after the evening reminder gets no last call",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T22:00:00Z", "end": "2026-12-30T22:05:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T21:00:00Z",
+          "notice": {"title": "1 daily left", "body": "Blue Archive resets at 02:00."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
+        },
+        {"now": "2026-12-31T01:00:00Z", "notice": null, "status": "1 daily done, next reset 02:00", "next": "2026-12-31T21:00:00Z"}
+      ]
+    },
+    {
+      "name": "late-evening",
+      "description": "The computer was off at 21:00 and is back at 23:40: one reminder",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T23:40:00Z",
+          "notice": {"title": "2 dailies left", "body": "Resets: Blue Archive 02:00, Honkai: Star Rail 03:00."},
+          "status": "2 dailies left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
+        },
+        {"now": "2026-12-30T23:40:30Z", "notice": null, "status": "2 dailies left, next reset 02:00", "next": "2026-12-31T01:00:00Z"}
+      ]
+    },
+    {
+      "name": "five-minutes-is-not-late",
+      "description": "Exactly five minutes past its time is not late, so remindLater off still shows it",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": false},
+      "checks": [
+        {
+          "now": "2026-12-30T21:05:00Z",
+          "notice": {"title": "2 dailies left", "body": "Resets: Blue Archive 02:00, Honkai: Star Rail 03:00."},
+          "status": "2 dailies left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "late-and-remind-later-off",
+      "description": "One second more is late: marked sent without being shown, evening and last call alike",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": false},
+      "checks": [
+        {"now": "2026-12-30T21:05:01Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-31T01:00:00Z"},
+        {"now": "2026-12-30T21:05:30Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-31T01:00:00Z"},
+        {"now": "2026-12-31T01:05:01Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-31T21:00:00Z"},
+        {"now": "2026-12-31T01:05:30Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-31T21:00:00Z"}
+      ]
+    },
+    {
+      "name": "evening-partly-expired",
+      "description": "Back at 02:30: the game that has reset since is no longer listed",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 0, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-31T02:30:00Z",
+          "notice": {"title": "1 daily left", "body": "Honkai: Star Rail resets at 03:00."},
+          "status": "2 dailies left, next reset 03:00",
+          "next": "2026-12-31T21:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "evening-expired",
+      "description": "Back after every reset: nothing",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-31T10:00:00Z", "notice": null, "status": "2 dailies left, next reset 02:00", "next": "2026-12-31T21:00:00Z"}
+      ]
+    },
+    {
+      "name": "both-due-same-game",
+      "description": "Evening reminder and last call due together for the same game: only the last call, and both are marked sent",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 0}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "23:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T23:00:00Z",
+          "notice": {"title": "Blue Archive resets in 1h 00m", "body": "You haven't opened it since the last reset."},
+          "status": "1 daily left, next reset 00:00",
+          "next": "2026-12-31T23:00:00Z"
+        },
+        {"now": "2026-12-30T23:00:30Z", "notice": null, "status": "1 daily left, next reset 00:00", "next": "2026-12-31T23:00:00Z"}
+      ]
+    },
+    {
+      "name": "both-due-other-games-too",
+      "description": "When the evening reminder lists another game as well, one evening reminder covers both and the last call is marked sent",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 0},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "23:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T23:00:00Z",
+          "notice": {"title": "2 dailies left", "body": "Resets: Blue Archive 00:00, Honkai: Star Rail 03:00."},
+          "status": "2 dailies left, next reset 00:00",
+          "next": "2026-12-31T02:00:00Z"
+        },
+        {"now": "2026-12-30T23:30:00Z", "notice": null, "status": "2 dailies left, next reset 00:00", "next": "2026-12-31T02:00:00Z"}
+      ]
+    },
+    {
+      "name": "again-the-next-day",
+      "description": "Each Game day gets its own reminders",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T21:00:00Z",
+          "notice": {"title": "1 daily left", "body": "Blue Archive resets at 02:00."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
+        },
+        {
+          "now": "2026-12-31T01:00:00Z",
+          "notice": {"title": "Blue Archive resets in 1h 00m", "body": "You haven't opened it since the last reset."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2026-12-31T21:00:00Z"
+        },
+        {
+          "now": "2026-12-31T21:00:00Z",
+          "notice": {"title": "1 daily left", "body": "Blue Archive resets at 02:00."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2027-01-01T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "dailies-off",
+      "description": "With dailies off there is no reminder, no tooltip line and no next reminder",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": false, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T21:00:00Z", "notice": null, "status": null, "next": null}
+      ]
+    },
+    {
+      "name": "no-dailies",
+      "description": "Without a Daily there is nothing either",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T21:00:00Z", "notice": null, "status": null, "next": null}
+      ]
+    },
+    {
+      "name": "both-reminders-off",
+      "description": "Both reminders off: the tooltip line stays",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "Off", "lastCall": 0, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T21:00:00Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": null},
+        {"now": "2026-12-31T01:00:00Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": null}
+      ]
+    },
+    {
+      "name": "body-too-long",
+      "description": "A body holds 255 characters: whole games are left out and counted, a name is never cut",
+      "apps": [
+        {"id": 1, "name": "Game number 1 with a name that runs too long"},
+        {"id": 2, "name": "Game number 2 with a name that runs too long"},
+        {"id": 3, "name": "Game number 3 with a name that runs too long"},
+        {"id": 4, "name": "Game number 4 with a name that runs too long"},
+        {"id": 5, "name": "Game number 5 with a name that runs too long"},
+        {"id": 6, "name": "Game number 6 with a name that runs too long"},
+        {"id": 7, "name": "Game number 7 with a name that runs too long"},
+        {"id": 8, "name": "Game number 8 with a name that runs too long"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 120},
+        {"app": 3, "resetMinute": 120},
+        {"app": 4, "resetMinute": 120},
+        {"app": 5, "resetMinute": 120},
+        {"app": 6, "resetMinute": 120},
+        {"app": 7, "resetMinute": 120},
+        {"app": 8, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T21:00:00Z",
+          "notice": {"title": "8 dailies left", "body": "Resets: Game number 1 with a name that runs too long 02:00, Game number 2 with a name that runs too long 02:00, Game number 3 with a name that runs too long 02:00, Game number 4 with a name that runs too long 02:00 and 4 more."},
+          "status": "8 dailies left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "title-too-long",
+      "description": "A title holds 63 characters: here the name is shortened",
+      "apps": [
+        {"id": 1, "name": "An Extremely Long Game Title That Goes On And On Forever"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-31T01:00:00Z",
+          "notice": {"title": "An Extremely Long Game Title That Goes On And… resets in 1h 00m", "body": "You haven't opened it since the last reset."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2027-01-01T01:00:00Z"
+        }
+      ]
+    }
+  ]
+}

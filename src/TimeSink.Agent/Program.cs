@@ -22,11 +22,14 @@ internal static class Program
     private static SyncAgentHost? s_sync;
     private static string s_dbPath = "";
     private static FlyoutHost? s_flyout;
+    private static string s_tip = AppName;
+    private static string? s_balloonScreen; // where a click on the last balloon leads
 
     private const uint IconResourceVersion = 0x00030000; // the version CreateIconFromResourceEx requires
     private const uint TrayCallback = NativeMethods.WM_APP + 1;
     private const uint SetIconMessage = NativeMethods.WM_APP + 4; // WM_APP + 2/3 are TrackingHost's
     private static string s_requestedIcon = IconCatalogue.DefaultId;
+    private const string AppName = "TimeSink";
     private const uint IdOpen = 1, IdQuit = 2;
     private const string ClassName = "TimeSink.Agent.MessageWindow";
 
@@ -120,7 +123,7 @@ internal static class Program
         s_tracking.Start();
         s_backup = new BackupScheduler(s_dbPath, s_hwnd);
         s_backup.Start();
-        s_alerts = new AlertHost(s_db!, s_hwnd, ShowBalloon);
+        s_alerts = new AlertHost(s_db!, s_hwnd, ShowBalloon, SetDailiesTip);
         s_alerts.Start();
         s_steam = new SteamScanHost(s_dbPath);
         s_steam.Start();
@@ -168,8 +171,9 @@ internal static class Program
     }
 
     /// <summary>Shows a tray balloon (a toast on current Windows) from the tray icon. Local only: no network, no toast package.</summary>
-    private static unsafe void ShowBalloon(string title, string body)
+    private static unsafe void ShowBalloon(string title, string body, string? screen)
     {
+        s_balloonScreen = screen;
         var nid = new NOTIFYICONDATAW
         {
             cbSize = (uint)sizeof(NOTIFYICONDATAW),
@@ -221,9 +225,24 @@ internal static class Program
             uCallbackMessage = TrayCallback,
             hIcon = s_icon,
         };
-        const string tip = "TimeSink";
-        for (var i = 0; i < tip.Length; i++) nid.szTip[i] = tip[i];
+        WriteTip(&nid);
         return nid;
+    }
+
+    private static unsafe void WriteTip(NOTIFYICONDATAW* nid)
+    {
+        for (var i = 0; i < Math.Min(s_tip.Length, 127); i++) nid->szTip[i] = s_tip[i];
+    }
+
+    /// <summary>Puts the dailies line under the app name in the tray tooltip, or takes it away. After an Explorer restart <see cref="AddTrayIcon"/> writes it again.</summary>
+    private static unsafe void SetDailiesTip(string? line)
+    {
+        var tip = line is null ? AppName : AppName + "\n" + line;
+        if (tip == s_tip) return;
+        s_tip = tip;
+        var nid = new NOTIFYICONDATAW { cbSize = (uint)sizeof(NOTIFYICONDATAW), hWnd = s_hwnd, uID = 1, uFlags = NativeMethods.NIF_TIP };
+        WriteTip(&nid);
+        NativeMethods.Shell_NotifyIcon(NativeMethods.NIM_MODIFY, &nid);
     }
 
     private static void ShowMenu()
@@ -267,6 +286,7 @@ internal static class Program
                 var ev = (uint)(lParam & 0xFFFF);
                 if (ev == NativeMethods.WM_RBUTTONUP || ev == NativeMethods.WM_CONTEXTMENU) ShowMenu();
                 else if (ev == NativeMethods.WM_LBUTTONUP) s_flyout?.OnTrayClick();
+                else if (ev == NativeMethods.NIN_BALLOONUSERCLICK) s_flyout?.OnNotificationClick(s_balloonScreen);
                 else if (ev == NativeMethods.WM_MOUSEMOVE) s_flyout?.OnTrayHover();
                 return 0;
             case SetIconMessage:

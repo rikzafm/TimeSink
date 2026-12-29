@@ -113,6 +113,22 @@ public static class AddAppStrings
     public const string ChangeMainConfirm = "addChangeMainConfirm";
     public const string ChangeMainBody = "addChangeMainBody";
 
+    public const string Dailies = "addDailies";
+    public const string DailiesTrack = "addDailiesTrack";
+    public const string DailiesTrackSub = "addDailiesTrackSub";
+    public const string DailiesReset = "addDailiesReset";
+    public const string DailiesResetIn = "addDailiesResetIn";
+    public const string DailiesResetNone = "addDailiesResetNone";
+    public const string DailiesResetBad = "addDailiesResetBad";
+    public const string DailiesResetLabel = "addDailiesResetLabel";
+    public const string DailiesEarlier = "addDailiesEarlier";
+    public const string DailiesLater = "addDailiesLater";
+    public const string DailiesDone = "addDailiesDone";
+    public const string DailiesOpen = "addDailiesOpen";
+    public const string DailiesPlay = "addDailiesPlay";
+    public const string DailiesOpenSub = "addDailiesOpenSub";
+    public const string DailiesPlaySub = "addDailiesPlaySub";
+
     public const string IconTitle = "addIconTitle";
     public const string IconSub = "addIconSub";
     public const string IconChange = "addIconChange";
@@ -145,6 +161,7 @@ public static class AddAppStrings
         SettingsMeta, SettingsType, SettingsTypeSub, SettingsBackgroundSub, SettingsMerged, SettingsMergedNone, MergedOne, MergedMany,
         SettingsAbout, ShowInFolder, SettingsDanger, ClearHistory, ClearTitle, ClearBody, ClearConfirm, ClearTitle2, ClearBody2, ClearTitle3, ClearBody3, ClearNo, ClearYes, ClearStep, SettingsHint, TrackedHint, DangerNote,
         ChangeMain, ChangeMainTitle, ChangeMainConfirm, ChangeMainBody,
+        Dailies, DailiesTrack, DailiesTrackSub, DailiesReset, DailiesResetIn, DailiesResetNone, DailiesResetBad, DailiesResetLabel, DailiesEarlier, DailiesLater, DailiesDone, DailiesOpen, DailiesPlay, DailiesOpenSub, DailiesPlaySub,
         IconTitle, IconSub, IconChange, IconChooseTitle, IconChooseHint, IconApply, IconNoChange, IconPreviewing, IconInUse, IconPickFile, IconPickFileSub, IconSrcApp, IconSrcExe, IconSrcCover, IconSrcHeader, IconSrcLogo, IconSrcArt, IconSrcFile,
     ];
 }

@@ -22,6 +22,8 @@ public sealed record SyncManifest(
     public const string EntryName = "manifest.json";
     public const string DbEntryName = "snapshot.db";
     public const int CurrentFormat = 1;
+    /// <summary>The schema version written into a snapshot. It is the snapshot's own and does not follow the database migrations:
+    /// raise it only for a change an older reader cannot ignore. Optional tables do not need it.</summary>
     public const int CurrentSchemaVersion = 5;
 
     public string ToJson()

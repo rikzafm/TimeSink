@@ -80,9 +80,16 @@ public static class SettingsStrings
     public const string MergeButton = "setMergeButton";
     public const string LastSync = "setLastSync";
 
+    public const string DailiesOwnSwitch = "setDailiesOwnSwitch";
+    public const string DailiesShared = "setDailiesShared";
+    public const string DailiesNoGames = "setDailiesNoGames";
+    public const string DailiesOneGame = "setDailiesOneGame";
+    public const string DailiesGames = "setDailiesGames";
+
     public static readonly IReadOnlyList<string> All =
     [
         BackingUp, BackupDone, BackupFailedShort, BackupFailed, BackUp, RestoreTitle, RestoreFilter, RestoreCannot, RestoreDetail, RestoreUpgrade, RestoreBody, Cancel, Merge, Replace, Ok, Replacing, Merging, Restoring, Replaced, SafetyCopy, Merged, RestoreFailed, ReplaceFinished, MergeFinished, ExportTitle, ExportBody, Json, Csv, ExportFolderTitle, ExportSavedTwo, ExportJsonTitle, ExportJsonFilter, ExportSaved, ExportFailed, ExportResultTitle, DeleteTitle, DeleteBody, DeleteEverything, DeleteDone, DeleteFailed, ChooseFile, ExportButton, DeleteButton, OpenButton, UninstallButton, UninstallTitle, UninstallBody, UninstallConfirm, UninstallMissing, OpenFailed, IconTitle, IconSubtitle, IconApply, IconReset,
         DevicesSyncButton, DevicesSyncTitle, SyncFolderTitle, SyncFolderDesc, SyncChange, SyncNow, Syncing, Synced, UpToDate, Pending, OnlyTwoSupported, NoOtherFound, NoOtherFoundHint, ForgetDevice, DeleteDeviceHistory, DeleteDeviceHistoryConfirm, RenameDevice, SyncFootnote, MergeHintBoth, MergeHintDesc, MergeButton, LastSync,
+        DailiesOwnSwitch, DailiesShared, DailiesNoGames, DailiesOneGame, DailiesGames,
     ];
 }

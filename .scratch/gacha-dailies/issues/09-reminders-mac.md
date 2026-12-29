@@ -1,6 +1,6 @@
 # 09 Reminders and the Settings section (Mac)
 
-Status: ready-for-agent
+Status: ready-for-human
 Spec: ../spec.md (Reminders, Settings)
 Design: `design/dailies/MacSettings.dc.html`, `Reminders.dc.html`
 Blocked by: 07, 08
@@ -21,3 +21,35 @@ The Mac app has never shown a notification, so this is new ground there.
 - `swift run`, which has no bundle, does not crash.
 
 ## Comments
+
+## Answer
+
+Built 2026-12-30, uncommitted. Not resolved: it needs the owner's permission, a real click, a real sleep and the PC.
+
+**Notification check (done first): it works.** From the bundle `mac/build-app.sh` makes (`com.timesink.mac`, ad-hoc signed), started through LaunchServices, `UNUserNotificationCenter` answers with "not asked yet". Without a bundle, `current()` throws and ends the process, so `DailiesNotifier` never calls it there.
+
+**Built**
+- `DailiesNotifier`: permission, showing, clicks. It asks when a Daily is set up or a reminder is turned on, never at launch.
+- `ReminderGate`: the check runs every 30 s, but waits 30 s after start and wake (5 s without sync) so sync can read a newer file, and not at all while the Mac sleeps with its display off.
+- No check runs while macOS would not show the result, because a check marks what it returns as sent.
+- `StatusBarController.showDailies`, the tooltip, and the Gacha dailies section with its refused and not-asked-yet states.
+
+**Checked** with the real bundle, a sample database and the guard of ticket 07. The permission question and the final delivery to macOS were held back.
+
+| | Result |
+|---|---|
+| Start with Dailies set up | Permission is not asked |
+| Notification click, sent to the app's own delegate | Opens Dailies with the popover closed, open, and while it is closing |
+| Late evening reminder | Handed to macOS once: "2 dailies left", "Resets: Blue Archive 12:18 pm, Honkai: Star Rail 1:18 pm." With it recorded in `dailies.sent`, a new start handed over nothing |
+| Dailies off | No notification, tooltip is "TimeSink" only |
+| Binary without a bundle, as `swift run` starts it | Still running after 8 s, no crash |
+
+**Open**
+- The owner answers the permission question. No question was shown and no notification has appeared on screen yet.
+- An evening reminder, a last call and one after a real wake, each once.
+- A person clicks a banner while the popover is open. The code leaves the popover open when the click is on Notification Center; only the click's result was tested, not the mouse click.
+- Turning dailies off on one computer while the other keeps its own: `dailies.*` is never in a snapshot (tested), not tried with the PC.
+
+**Choices**
+- Notifications have no sound; the spec does not mention one.
+- "Next reminder" also reads "Off" while notifications are refused.

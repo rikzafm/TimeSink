@@ -374,7 +374,8 @@ public sealed class SyncHost : IDisposable
         fingerprint = 0;
         using var cmd = db.Connection.CreateCommand();
         cmd.CommandText = """
-            SELECT COUNT(*), COALESCE(SUM(kind), 0), COALESCE(SUM(is_background), 0), COALESCE(SUM(COALESCE(canonical_id, 0)), 0), COALESCE(MAX(added_utc), 0)
+            SELECT COUNT(*), COALESCE(SUM(kind), 0), COALESCE(SUM(is_background), 0), COALESCE(SUM(COALESCE(canonical_id, 0)), 0), COALESCE(MAX(added_utc), 0),
+                   (SELECT COALESCE(SUM(updated_utc), 0) FROM app_dailies)
             FROM apps
             WHERE device_id = $devId
                OR id IN (SELECT canonical_id FROM apps WHERE device_id = $devId AND canonical_id IS NOT NULL)
@@ -384,7 +385,7 @@ public sealed class SyncHost : IDisposable
         using var r = cmd.ExecuteReader();
         if (r.Read())
         {
-            fingerprint = HashCode.Combine(r.GetInt64(0), r.GetInt64(1), r.GetInt64(2), HashCode.Combine(r.GetInt64(3), r.GetInt64(4)));
+            fingerprint = HashCode.Combine(r.GetInt64(0), r.GetInt64(1), r.GetInt64(2), HashCode.Combine(r.GetInt64(3), r.GetInt64(4), r.GetInt64(5)));
         }
 
         return _lastAppsFingerprint != -1 && fingerprint != _lastAppsFingerprint;

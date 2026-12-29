@@ -84,7 +84,7 @@ CREATE TABLE app_dailies (
 
 M006 also deletes the `sync.imported.*` settings, so a file read before the update is read again with its dailies.
 
-The effective row of a group is the member row with the greatest `updated_utc` (then the Main app's). Writes always go to the Main app and set `updated_utc` to now. This makes merge, unmerge and "make main" work without moving rows.
+The effective row of a group is the member row with the greatest `updated_utc` (then the Main app's). Writes always go to the Main app and set `updated_utc` to now, or to one second after the newest row of the group if that is later (owner decision, 2026-12-30), so two changes in one second differ and a change always beats what the device already had. This makes merge, unmerge and "make main" work without moving rows.
 
 The UI writes this table; the Agent only reads it. A Replace restore brings the table back with the rest of the database. A Merge restore copies rows for the apps it matches or adds, last write wins, as in sync.
 

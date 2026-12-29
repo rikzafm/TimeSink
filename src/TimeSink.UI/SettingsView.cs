@@ -26,6 +26,9 @@ public sealed partial class SettingsView : Grid
     private readonly ThemeService _themes;
     private readonly Autostart? _autostart;
     private readonly Action? _close;
+    private readonly Action? _openDailies;
+    private readonly Dictionary<string, FrameworkElement> _sections = new();
+    private readonly Dictionary<string, (Border Row, TextBlock? Description)> _dailiesRows = new();
     private readonly Dictionary<string, TextBlock> _info = new();
     private readonly Dictionary<string, TextBlock> _values = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -39,8 +42,9 @@ public sealed partial class SettingsView : Grid
 
     public SettingsView(ThemeService themes, string dbPath) : this(themes, dbPath, null) { }
 
-    public SettingsView(ThemeService themes, string dbPath, Action? close)
+    public SettingsView(ThemeService themes, string dbPath, Action? close, Action? openDailies = null)
     {
+        _openDailies = openDailies;
         _themes = themes;
         _dbPath = dbPath;
         _close = close;
@@ -66,7 +70,9 @@ public sealed partial class SettingsView : Grid
         {
             var rows = SettingsCatalogue.InSection(section).ToList();
             if (rows.Count == 0) continue;
-            content.Children.Add(BuildSection(section, rows));
+            var built = (FrameworkElement)BuildSection(section, rows);
+            _sections[section] = built;
+            content.Children.Add(built);
         }
 
         _scroll.Content = content;
@@ -75,7 +81,7 @@ public sealed partial class SettingsView : Grid
 
         RefreshInfo();
         RefreshLastBackup();
-        Loaded += (_, _) => { RefreshInfo(); _timer.Start(); Focus(); };
+        Loaded += (_, _) => { RefreshInfo(); RefreshDailies(); _timer.Start(); Focus(); };
         Unloaded += (_, _) => _timer.Stop();
         _timer.Tick += (_, _) => RefreshInfo();
 
@@ -248,6 +254,7 @@ public sealed partial class SettingsView : Grid
         grid.Children.Add(control);
 
         rowBorder.Child = grid;
+        if (row.Section == SettingsCatalogue.Dailies) _dailiesRows[row.Id] = (rowBorder, textPanel.Children.OfType<TextBlock>().ElementAtOrDefault(1));
         return rowBorder;
     }
 
@@ -257,6 +264,7 @@ public sealed partial class SettingsView : Grid
         {
             "devicesSync" => BuildDevicesSyncControl(row),
             "deviceName" => BuildDeviceNameControl(row),
+            "dailiesGames" => BuildDailiesGamesControl(),
             _ => row.Kind switch
             {
                 SettingKind.Switch => BuildSwitch(row),
@@ -273,6 +281,7 @@ public sealed partial class SettingsView : Grid
         var on = row.Id == "startup" ? StartupIsOn(row) : SettingsCatalogue.Read(_dbPath, row) == "true";
         var toggle = new ToggleButton { IsChecked = on };
         toggle.SetResourceReference(StyleProperty, "ToggleSwitch");
+        System.Windows.Automation.AutomationProperties.SetName(toggle, row.Label);
         toggle.Click += (_, _) =>
         {
             var value = toggle.IsChecked == true;
@@ -285,6 +294,7 @@ public sealed partial class SettingsView : Grid
             }
             Persist(row, value ? "true" : "false");
             ApplyAppearance(row, value ? "true" : "false");
+            if (row.Id == "dailiesEnabled") DimDailies(value);
         };
         return toggle;
     }
@@ -329,6 +339,8 @@ public sealed partial class SettingsView : Grid
             Padding = new Thickness(4, 2, 4, 2),
         };
         btn.SetResourceReference(StyleProperty, "LinkButton");
+
+        System.Windows.Automation.AutomationProperties.SetName(btn, row.Label);
 
         var menu = new StackPanel { Margin = new Thickness(2) };
         var frame = new Border
@@ -441,6 +453,12 @@ public sealed partial class SettingsView : Grid
                 "Sat" => "Saturday",
                 _ => value
             };
+        }
+        if (row.Id == "dailiesEvening")
+        {
+            return TimeSink.Core.Dailies.ResetTime.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var minute)
+                ? TimeSink.Core.Dailies.ResetTime.Format(minute, System.Globalization.CultureInfo.CurrentCulture)
+                : value;
         }
         if (row.Id == "minSession")
         {

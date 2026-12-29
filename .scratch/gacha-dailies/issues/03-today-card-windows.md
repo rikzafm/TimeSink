@@ -1,6 +1,6 @@
 # 03 Dailies card on Today (Windows)
 
-Status: ready-for-agent
+Status: resolved
 Spec: ../spec.md (Today card, Setup card)
 Design: `design/dailies/Main.dc.html`, `CardStates.dc.html`; quest marker in `design/dailies/README.md`
 Blocked by: 01
@@ -23,3 +23,20 @@ Blocked by: 01
 - Cold start stays within the 300 ms budget.
 
 ## Comments
+## Answer
+
+Done 2026-12-30, uncommitted. `DailiesCardView`, `QuestMarker`, `Core/Dailies/DailiesCard.cs`, `DailyPhrases.cs`. Checked in the running UI on sample databases, in a copy with its own data folder, key and event names, so the installed app was not touched.
+
+| Done when | Result |
+|---|---|
+| Opening a game moves it to done within one refresh | A Session added while the card was open moved the game without a click |
+| Absent on past days, without a Gacha app, and with dailies off | Past day and no Gacha app checked in the UI, off in `DailiesCardTests` |
+| Same in This PC and All devices, and with the Games filter | All four combinations gave the same card |
+| Folded state survives closing | Closed and reopened folded; stored in `dailies.folded` |
+| "Not now" until another Gacha app is tracked | Reopened without the card; `DailiesCardTests` for the new game |
+| Five or more show four and "and N more" | Checked with five |
+| Cold start within budget | No measurable change: median 533 ms against 522 ms for the version before, 8 runs each. The 300 ms goal was already out of reach (decision 36) |
+
+- The marker has whole-pixel cells and exactly three tones at 100, 125, 150, 175 and 200%.
+- In the last hour a game reads "Not opened since 02:00 yesterday", as on the board.
+- A Play 10 minutes game opened for less, and closed, reads "Played 4 of 10 min · resets 02:00". The spec has no line for it, and "Not opened yet" would be wrong.

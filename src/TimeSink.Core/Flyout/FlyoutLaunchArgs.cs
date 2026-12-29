@@ -2,15 +2,21 @@ using System.Globalization;
 
 namespace TimeSink.Core.Flyout;
 
-/// <summary>Anchor geometry the Agent hands to the UI process on its command line.</summary>
-public readonly record struct FlyoutLaunchArgs(PxRect Anchor, PxRect Monitor, PxRect Work, int Dpi)
+/// <summary>
+/// Anchor geometry the Agent hands to the UI process on its command line, and the screen to open on:
+/// <see cref="DailiesScreen"/>, or null for the normal start (also what an older hand-off file reads as).
+/// </summary>
+public readonly record struct FlyoutLaunchArgs(PxRect Anchor, PxRect Monitor, PxRect Work, int Dpi, string? Screen = null)
 {
+    public const string DailiesScreen = "dailies";
+
     public string[] ToArgs() =>
     [
         "--anchor", Format(Anchor),
         "--monitor", Format(Monitor),
         "--work", Format(Work),
         "--dpi", Dpi.ToString(CultureInfo.InvariantCulture),
+        .. Screen is null ? Array.Empty<string>() : ["--screen", Screen],
     ];
 
     /// <summary>Same tokens as <see cref="ToArgs"/>, one per line, for the Agent to hand to a standby UI via a file.</summary>
@@ -27,7 +33,7 @@ public readonly record struct FlyoutLaunchArgs(PxRect Anchor, PxRect Monitor, Px
         if (!TryGet(args, "--work", out var w) || !TryRect(w, out var work)) return false;
         if (!TryGet(args, "--dpi", out var d) ||
             !int.TryParse(d, NumberStyles.Integer, CultureInfo.InvariantCulture, out var dpi) || dpi <= 0) return false;
-        result = new FlyoutLaunchArgs(anchor, monitor, work, dpi);
+        result = new FlyoutLaunchArgs(anchor, monitor, work, dpi, TryGet(args, "--screen", out var screen) ? screen : null);
         return true;
     }
 

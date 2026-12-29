@@ -25,4 +25,24 @@ public class FlyoutLaunchArgsTests
         FlyoutLaunchArgs.TryParse([], out _).Should().BeFalse();
         FlyoutLaunchArgs.TryParse(["--anchor", "1,2,3"], out _).Should().BeFalse();
     }
+
+    [Fact]
+    public void The_screen_to_open_travels_on_the_command_line_and_in_the_hand_off_file()
+    {
+        var r = new PxRect(1, 2, 3, 4);
+        var dailies = new FlyoutLaunchArgs(r, r, r, 96, FlyoutLaunchArgs.DailiesScreen);
+        FlyoutLaunchArgs.TryParse(dailies.ToArgs(), out var fromArgs).Should().BeTrue();
+        FlyoutLaunchArgs.TryParseFileText(dailies.ToFileText(), out var fromFile).Should().BeTrue();
+        fromArgs.Should().Be(dailies);
+        fromFile.Should().Be(dailies);
+    }
+
+    [Fact]
+    public void Arguments_without_a_screen_mean_the_normal_start_as_an_older_file_does()
+    {
+        const string old = "--anchor\n1,2,3,4\n--monitor\n1,2,3,4\n--work\n1,2,3,4\n--dpi\n96";
+        FlyoutLaunchArgs.TryParseFileText(old, out var parsed).Should().BeTrue();
+        parsed.Screen.Should().BeNull();
+        parsed.ToFileText().Should().Be(old);
+    }
 }

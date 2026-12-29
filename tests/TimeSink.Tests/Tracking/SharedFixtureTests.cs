@@ -360,4 +360,26 @@ public sealed class SharedFixtureTests
             rig.Scalar<long>(dstDb, "SELECT MAX(start_utc) FROM sessions WHERE app_id IN (SELECT id FROM apps WHERE device_id = 'dev-mac-001')").Should().Be(1762070000);
         }
     }
+
+    public static TheoryData<string> DailiesCases()
+    {
+        var names = new TheoryData<string>();
+        foreach (var c in FixtureLoader.Load<DailiesDocument>("dailies.json").Cases) names.Add(c.Name);
+        return names;
+    }
+
+    [Theory]
+    [MemberData(nameof(DailiesCases))]
+    public void Dailies_fixtures_pass(string caseName) => DailiesFixture.Run(FixtureLoader.Load<DailiesDocument>("dailies.json"), caseName);
+
+    public static TheoryData<string> DailiesReminderCases()
+    {
+        var names = new TheoryData<string>();
+        foreach (var c in FixtureLoader.Load<DailiesDocument>("dailies.json").ReminderCases) names.Add(c.Name);
+        return names;
+    }
+
+    [Theory]
+    [MemberData(nameof(DailiesReminderCases))]
+    public void Dailies_reminder_fixtures_pass(string caseName) => DailiesFixture.RunReminders(FixtureLoader.Load<DailiesDocument>("dailies.json"), caseName);
 }

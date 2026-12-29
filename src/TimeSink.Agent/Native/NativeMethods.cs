@@ -111,6 +111,7 @@ internal static partial class NativeMethods
     public const uint WM_CONTEXTMENU = 0x007B;
 
     public const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2, NIM_SETVERSION = 4;
+    public const uint NIN_BALLOONUSERCLICK = 0x0405; // WM_USER + 5
     public const uint NIF_MESSAGE = 1, NIF_ICON = 2, NIF_TIP = 4, NIF_INFO = 0x10;
     public const uint NIIF_INFO = 1, NIIF_NOSOUND = 0x10;
     public const uint NOTIFYICON_VERSION_4 = 4;
@@ -193,4 +194,10 @@ internal static partial class NativeMethods
     [LibraryImport("shell32.dll", EntryPoint = "Shell_NotifyIconW")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static unsafe partial bool Shell_NotifyIcon(uint message, NOTIFYICONDATAW* data);
+
+    public const uint LOCALE_SSHORTTIME = 0x79;
+
+    /// <summary>A null locale name is the user's own, with their changes in Region settings.</summary>
+    [LibraryImport("kernel32.dll", EntryPoint = "GetLocaleInfoEx", StringMarshalling = StringMarshalling.Utf16)]
+    public static unsafe partial int GetLocaleInfoEx(string? locale, uint type, char* data, int length);
 }

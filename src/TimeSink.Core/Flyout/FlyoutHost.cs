@@ -26,6 +26,12 @@ public interface IFlyoutPort
 
     /// <summary>Closes a UI that is showing; nothing happens when none is listening.</summary>
     void SignalClose();
+
+    /// <summary>Asks a UI that is showing to switch to the screen in the hand-off file.</summary>
+    void SignalScreen();
+
+    /// <summary>Whether the hand-off file is still there: a UI that switched screens has deleted it.</summary>
+    bool HandoffPending();
 }
 
 /// <summary>
@@ -36,6 +42,7 @@ public interface IFlyoutPort
 /// <item>Launch geometry is written to the hand-off file before the Show event is set, so a woken UI never reads an old one.</item>
 /// <item>The exit of a UI the host no longer holds (replaced by a newer one) is ignored.</item>
 /// <item>A standby UI is not started while one is alive, and a stale Show signal is dropped before a new standby starts.</item>
+/// <item>Clicking a notification takes the focus from a flyout that is showing, so it may be closing already when it is asked to switch. If it exits without having switched, a new one is opened on that screen.</item>
 /// <item>A UI that cannot be started clears the lifecycle's Shown flag, so the next click tries again.</item>
 /// </list>
 /// </summary>
@@ -47,6 +54,7 @@ public sealed class FlyoutHost
     private readonly Func<bool> _instantOpen;
     private readonly Func<DateTime> _utcNow;
     private IUiProcess? _ui;
+    private string? _switching; // the screen a showing UI was asked for and has not confirmed
 
     public FlyoutHost(IFlyoutPort port, Func<bool> instantOpen, Func<DateTime>? utcNow = null)
     {
@@ -67,6 +75,12 @@ public sealed class FlyoutHost
         lock (_gate) Perform(_lifecycle.OnTrayHover(_utcNow(), _ui is not null));
     }
 
+    /// <summary>A notification was clicked: open the flyout, on <paramref name="screen"/> when it has one (<see cref="FlyoutLaunchArgs.Screen"/>).</summary>
+    public void OnNotificationClick(string? screen)
+    {
+        lock (_gate) Perform(_lifecycle.OnNotificationClick(UiAlive(), screen is not null), screen);
+    }
+
     private bool UiAlive() => _ui is { HasExited: false };
 
     private void OnUiExited(IUiProcess p)
@@ -75,20 +89,32 @@ public sealed class FlyoutHost
         {
             if (!ReferenceEquals(_ui, p)) return;
             _ui = null;
+            if (_switching is { } screen && _port.HandoffPending())
+            {
+                _lifecycle.OnUiExited(_utcNow(), instantOpen: false);
+                Perform(_lifecycle.OnNotificationClick(uiAlive: false, toScreen: true), screen);
+                return;
+            }
+            _switching = null;
             Perform(_lifecycle.OnUiExited(_utcNow(), _instantOpen())); // ui.instantOpen keeps a warm UI ready at all times
         }
     }
 
-    private void Perform(FlyoutCommand command)
+    private void Perform(FlyoutCommand command, string? screen = null)
     {
+        if (command != FlyoutCommand.None) _switching = command == FlyoutCommand.SwitchScreen ? screen : null;
         switch (command)
         {
             case FlyoutCommand.OpenCold:
-                if (!StartUi(_port.LaunchArgs().ToArgs())) _lifecycle.OnStartFailed();
+                if (!StartUi((_port.LaunchArgs() with { Screen = screen }).ToArgs())) _lifecycle.OnStartFailed();
                 break;
             case FlyoutCommand.RevealStandby:
-                _port.WriteHandoff(_port.LaunchArgs().ToFileText());
+                _port.WriteHandoff((_port.LaunchArgs() with { Screen = screen }).ToFileText());
                 _port.SignalShow();
+                break;
+            case FlyoutCommand.SwitchScreen:
+                _port.WriteHandoff((_port.LaunchArgs() with { Screen = screen }).ToFileText());
+                _port.SignalScreen();
                 break;
             case FlyoutCommand.Close:
                 _port.SignalClose();

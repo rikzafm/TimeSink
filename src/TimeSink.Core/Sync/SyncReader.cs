@@ -124,6 +124,53 @@ public static partial class SyncReader
         return cmd.ExecuteScalar() as string == "active";
     }
 
+    /// <summary>
+    /// Applies the snapshot's optional <c>app_dailies</c> table, last write wins: a row replaces the local one only when it was
+    /// changed later, and keeps its own time, so two devices never send a change back and forth. Rows for an app this database
+    /// does not have, and rows with a value it would refuse, are skipped.
+    /// </summary>
+    private static void ImportDailies(SqliteConnection conn, Func<string, string, string, long?> findApp)
+    {
+        using (var check = conn.CreateCommand())
+        {
+            check.CommandText = "SELECT COUNT(*) FROM src.sqlite_master WHERE type = 'table' AND name = 'app_dailies'";
+            if ((long)check.ExecuteScalar()! == 0) return;
+        }
+
+        var rows = new List<(string Device, string Exe, string Bundle, long Enabled, long? Reset, string Rule, long Updated)>();
+        using (var read = conn.CreateCommand())
+        {
+            read.CommandText = """
+                SELECT device_id, exe_path, bundle_id, enabled, reset_minute, done_rule, updated_utc FROM src.app_dailies
+                WHERE typeof(device_id) = 'text' AND typeof(exe_path) = 'text' AND typeof(bundle_id) = 'text'
+                  AND typeof(enabled) = 'integer' AND enabled IN (0, 1)
+                  AND (reset_minute IS NULL OR (typeof(reset_minute) = 'integer' AND reset_minute BETWEEN 0 AND 1439))
+                  AND done_rule IN ('open', 'play10') AND typeof(updated_utc) = 'integer'
+                """;
+            using var r = read.ExecuteReader();
+            while (r.Read())
+                rows.Add((r.GetString(0), r.GetString(1), r.GetString(2), r.GetInt64(3), r.IsDBNull(4) ? null : r.GetInt64(4), r.GetString(5), r.GetInt64(6)));
+        }
+
+        foreach (var row in rows)
+        {
+            if (findApp(row.Device, row.Exe, row.Bundle) is not { } appId) continue;
+            using var write = conn.CreateCommand();
+            write.CommandText = """
+                INSERT INTO main.app_dailies (app_id, enabled, reset_minute, done_rule, updated_utc) VALUES ($a, $e, $m, $r, $u)
+                ON CONFLICT(app_id) DO UPDATE SET enabled = excluded.enabled, reset_minute = excluded.reset_minute,
+                    done_rule = excluded.done_rule, updated_utc = excluded.updated_utc
+                WHERE excluded.updated_utc > app_dailies.updated_utc
+                """;
+            write.Parameters.AddWithValue("$a", appId);
+            write.Parameters.AddWithValue("$e", row.Enabled);
+            write.Parameters.AddWithValue("$m", row.Reset is { } m ? m : DBNull.Value);
+            write.Parameters.AddWithValue("$r", row.Rule);
+            write.Parameters.AddWithValue("$u", row.Updated);
+            write.ExecuteNonQuery();
+        }
+    }
+
     public static SyncImportResult Import(string syncFile, string dbPath, TimeZoneInfo zone, IKeyManager? keyManager = null)
     {
         if (!File.Exists(syncFile))
@@ -183,9 +230,8 @@ public static partial class SyncReader
             if (!string.Equals(computedHash, manifest.Hash, StringComparison.OrdinalIgnoreCase))
                 return new SyncImportResult(SyncStatus.BadHash, "Snapshot hash mismatch", 0, 0, 0, 0);
 
-            // Format & schema version check (supports schema 5)
-            var latestSupportedSchema = Math.Max(5, Migrator.Shipped.Max(m => m.Version));
-            if (manifest.Format > 1 || manifest.SchemaVersion > latestSupportedSchema)
+            // Format & schema version check. The snapshot has its own version; the database's migrations say nothing about it.
+            if (manifest.Format > SyncManifest.CurrentFormat || manifest.SchemaVersion > SyncManifest.CurrentSchemaVersion)
                 return new SyncImportResult(SyncStatus.NewerFormat, $"Update required (format {manifest.Format}, schema {manifest.SchemaVersion})", 0, 0, 0, 0);
 
             // Encryption verification & integrity check
@@ -570,6 +616,26 @@ public static partial class SyncReader
                     }
                 }
 
+                long? FindAppInMain(string targetDev, string targetExe, string targetBundle)
+                {
+                    using var fCmd = conn.CreateCommand();
+                    fCmd.CommandText = "SELECT id FROM main.apps WHERE device_id = $d AND exe_path = $p COLLATE NOCASE LIMIT 1;";
+                    fCmd.Parameters.AddWithValue("$d", targetDev);
+                    fCmd.Parameters.AddWithValue("$p", targetExe);
+                    var found = fCmd.ExecuteScalar() as long?;
+                    if (found.HasValue) return found;
+
+                    if (!string.IsNullOrEmpty(targetBundle))
+                    {
+                        using var fbCmd = conn.CreateCommand();
+                        fbCmd.CommandText = "SELECT id FROM main.apps WHERE device_id = $d AND bundle_id = $b LIMIT 1;";
+                        fbCmd.Parameters.AddWithValue("$d", targetDev);
+                        fbCmd.Parameters.AddWithValue("$b", targetBundle);
+                        return fbCmd.ExecuteScalar() as long?;
+                    }
+                    return null;
+                }
+
                 // 3b. Sync cross-device merges
                 bool hasCrossMergesTable = false;
                 using (var checkCmd = conn.CreateCommand())
@@ -580,26 +646,6 @@ public static partial class SyncReader
 
                 if (hasCrossMergesTable)
                 {
-                    long? FindAppInMain(string targetDev, string targetExe, string targetBundle)
-                    {
-                        using var fCmd = conn.CreateCommand();
-                        fCmd.CommandText = "SELECT id FROM main.apps WHERE device_id = $d AND exe_path = $p COLLATE NOCASE LIMIT 1;";
-                        fCmd.Parameters.AddWithValue("$d", targetDev);
-                        fCmd.Parameters.AddWithValue("$p", targetExe);
-                        var found = fCmd.ExecuteScalar() as long?;
-                        if (found.HasValue) return found;
-
-                        if (!string.IsNullOrEmpty(targetBundle))
-                        {
-                            using var fbCmd = conn.CreateCommand();
-                            fbCmd.CommandText = "SELECT id FROM main.apps WHERE device_id = $d AND bundle_id = $b LIMIT 1;";
-                            fbCmd.Parameters.AddWithValue("$d", targetDev);
-                            fbCmd.Parameters.AddWithValue("$b", targetBundle);
-                            return fbCmd.ExecuteScalar() as long?;
-                        }
-                        return null;
-                    }
-
                     var validCrossSubordinates = new HashSet<long>();
                     using (var readCrossCmd = conn.CreateCommand())
                     {
@@ -709,6 +755,9 @@ public static partial class SyncReader
                         """;
                     harmCmd.ExecuteNonQuery();
                 }
+
+                // 3d. Dailies set on the other device
+                ImportDailies(conn, FindAppInMain);
 
                 // 4. Merge icons
                 using (var cmd = conn.CreateCommand())

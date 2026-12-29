@@ -78,7 +78,7 @@ public static class RestoreService
     /// <summary>
     /// Merge: apps are matched by exe path (case-insensitive) or inserted; sessions are inserted with
     /// <c>INSERT OR IGNORE</c> on <c>(app_id, start_utc)</c>, so merging the same file again changes nothing.
-    /// Existing settings are never overwritten. <c>daily_usage</c> is rebuilt afterwards.
+    /// A game's stored Daily is copied when it is newer. Existing settings are never overwritten. <c>daily_usage</c> is rebuilt afterwards.
     /// </summary>
     public static MergeResult Merge(string backupFile, string dbPath, TimeZoneInfo zone, byte[]? key = null) => Merge(backupFile, dbPath, zone, null, key);
 
@@ -100,10 +100,10 @@ public static class RestoreService
             var inserted = new List<(long Src, long Dst, long? SrcCanonical)>();
             using (var read = c.CreateCommand())
             {
-                read.CommandText = "SELECT id, canonical_id, exe_path, package_family, display_name, category, state, added_utc, retired_utc FROM src.apps ORDER BY id";
+                read.CommandText = "SELECT id, canonical_id, exe_path, package_family, display_name, category, state, added_utc, retired_utc, kind, is_background, updated_utc FROM src.apps ORDER BY id";
                 using var r = read.ExecuteReader();
                 var apps = new List<object?[]>();
-                while (r.Read()) { var row = new object?[9]; r.GetValues(row!); apps.Add(row.Select(v => v is DBNull ? null : v).ToArray()); }
+                while (r.Read()) { var row = new object?[12]; r.GetValues(row!); apps.Add(row.Select(v => v is DBNull ? null : v).ToArray()); }
                 r.Close();
                 foreach (var a in apps)
                 {
@@ -117,8 +117,8 @@ public static class RestoreService
                     else
                     {
                         using var ins = c.CreateCommand();
-                        ins.CommandText = "INSERT INTO main.apps (exe_path, package_family, display_name, category, state, added_utc, retired_utc, device_id) " +
-                                          "VALUES ($p, $f, $n, $c, $s, $a, $r, COALESCE((SELECT value FROM main.settings WHERE key = 'device.id'), (SELECT device_id FROM main.devices WHERE is_local = 1))) RETURNING id";
+                        ins.CommandText = "INSERT INTO main.apps (exe_path, package_family, display_name, category, state, added_utc, retired_utc, kind, is_background, updated_utc, device_id) " +
+                                          "VALUES ($p, $f, $n, $c, $s, $a, $r, $k, $b, $u, COALESCE((SELECT value FROM main.settings WHERE key = 'device.id'), (SELECT device_id FROM main.devices WHERE is_local = 1))) RETURNING id";
                         ins.Parameters.AddWithValue("$p", a[2]);
                         ins.Parameters.AddWithValue("$f", a[3] ?? DBNull.Value);
                         ins.Parameters.AddWithValue("$n", a[4]);
@@ -126,6 +126,9 @@ public static class RestoreService
                         ins.Parameters.AddWithValue("$s", a[6]);
                         ins.Parameters.AddWithValue("$a", a[7]);
                         ins.Parameters.AddWithValue("$r", a[8] ?? DBNull.Value);
+                        ins.Parameters.AddWithValue("$k", a[9] ?? DBNull.Value); // a type set by hand, or the app's Daily stays hidden
+                        ins.Parameters.AddWithValue("$b", a[10]);
+                        ins.Parameters.AddWithValue("$u", a[11]);
                         dst = (long)ins.ExecuteScalar()!;
                         inserted.Add((src, dst, a[1] as long?));
                     }
@@ -145,6 +148,11 @@ public static class RestoreService
             skipped = (int)total - added;
             Exec(c, "INSERT OR IGNORE INTO main.icons (app_id, png, hash) SELECT m.dst_id, i.png, i.hash FROM src.icons i JOIN temp.idmap m ON m.src_id = i.app_id");
             Exec(c, "INSERT OR IGNORE INTO main.ignored_suggestions (exe_path, utc) SELECT exe_path, utc FROM src.ignored_suggestions");
+            // Dailies: the newer row wins, as in sync, and keeps its own time. "WHERE true" lets SQLite parse the upsert after a SELECT.
+            Exec(c, "INSERT INTO main.app_dailies (app_id, enabled, reset_minute, done_rule, updated_utc) " +
+                    "SELECT m.dst_id, d.enabled, d.reset_minute, d.done_rule, d.updated_utc FROM src.app_dailies d JOIN temp.idmap m ON m.src_id = d.app_id WHERE true " +
+                    "ON CONFLICT(app_id) DO UPDATE SET enabled = excluded.enabled, reset_minute = excluded.reset_minute, " +
+                    "done_rule = excluded.done_rule, updated_utc = excluded.updated_utc WHERE excluded.updated_utc > app_dailies.updated_utc");
             Exec(c, "DROP TABLE temp.idmap");
             tx.Commit();
             appsAdded = inserted.Count;

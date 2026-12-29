@@ -88,6 +88,29 @@ _Avoid_: Colour, sentiment
 A string-table key with its arguments, chosen by Core from a result. The view turns it into text; Core never produces the finished sentence.
 _Avoid_: Message, text, label
 
+### Dailies
+
+**Daily**:
+The login a Tracked Gacha app needs once per Game day.
+_Avoid_: task, quest, checklist item
+
+**Daily reset**:
+The local clock time at which a Gacha app starts a new Game day.
+_Avoid_: server reset, server time
+
+**Game day**:
+From one Daily reset of an app to its next. Not a Local day.
+_Avoid_: server day
+
+**Done rule**:
+What makes a Daily done: Open, or Play 10 minutes.
+
+**Evening reminder**:
+The notification at a chosen time listing the Dailies left.
+
+**Last call**:
+The notification a chosen number of hours before a Daily reset.
+
 ### Settings
 
 **Setting**:

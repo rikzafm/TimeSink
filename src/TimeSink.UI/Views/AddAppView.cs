@@ -59,6 +59,11 @@ public sealed partial class AddAppView : UserControl
 
     public bool TryGoBack()
     {
+        if (_closeMenu is { } closeMenu)
+        {
+            closeMenu();
+            return true;
+        }
         if (_showingIconPicker)
         {
             ReturnToSettings();

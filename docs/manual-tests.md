@@ -108,4 +108,22 @@ Budgets: Mac app memory <= 30 MB working set; CPU near 0% idle (< 0.1% average o
 | Start | | | | |
 | +1 h | | | | |
 | +24 h | | | | |
+## Gacha dailies (both platforms)
 
+Reference: `.scratch/gacha-dailies/spec.md`, ticket 10. Use two real games and at least two resets. Write the date in every row.
+
+| Done | Scenario | Expected | PC | Mac | Date |
+|---|---|---|---|---|---|
+| [ ] | PC updated, Mac still on the old version | Sync keeps working both ways; the Mac ignores the reset times. | | | |
+| [ ] | Both updated | A reset time set on one shows on the other after one sync, and the other way round. | | | |
+| [ ] | Hover the tray or menu bar icon | "TimeSink", and below it "2 dailies left, next reset 02:00" in your clock format. | | | |
+| [ ] | A real reset passes with the flyout or popover open | The game moves back to left (or stays done if it is running) within a second or two, without a click. | | | |
+| [ ] | Evening reminder at its time | One notification. Clicking it opens Dailies; with the flyout already open it switches and stays open. | | | |
+| [ ] | Last call | Once, for a game not opened since the evening reminder. None for one that was. | | | |
+| [ ] | A reminder while a game runs full screen | Note what Windows or macOS does with it: shown, or kept in the notification centre. | | | |
+| [ ] | PC off at reminder time | One reminder after signing in, listing only games that have not reset since. | | n/a | |
+| [ ] | Mac asleep at reminder time | One reminder after waking, not listing a game opened on the PC meanwhile once its file has been read. | n/a | | |
+| [ ] | Both computers on at reminder time | Each reminds once. A game opened on one is done on the other after a sync. | | | |
+| [ ] | Dailies off on one computer | No card, no reminder and no second tooltip line there; the other is unchanged. | | | |
+| [ ] | Sync off | Each computer goes by its own Sessions. The lines that name the other computer are gone from Settings. | | | |
+| [ ] | Explorer restarted (PC) | The tooltip's second line is still there. | | n/a | |

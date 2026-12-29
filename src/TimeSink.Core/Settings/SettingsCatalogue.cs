@@ -22,10 +22,10 @@ public sealed record SettingRow(
 /// <summary>The single declarative source for the Settings page (implementation.md section 8.3, key table 5.1).</summary>
 public static class SettingsCatalogue
 {
-    public const string General = "General", Tracking = "Tracking", Appearance = "Appearance",
+    public const string General = "General", Tracking = "Tracking", Dailies = "Gacha dailies", Appearance = "Appearance",
         DevicesAndSync = "Devices and sync", Notifications = "Notifications", BackupAndData = "Backup and data", About = "About";
 
-    public static readonly IReadOnlyList<string> Sections = [General, Tracking, Appearance, DevicesAndSync, Notifications, BackupAndData, About];
+    public static readonly IReadOnlyList<string> Sections = [General, Tracking, Dailies, Appearance, DevicesAndSync, Notifications, BackupAndData, About];
 
     /// <summary>One option per value the setting accepts, labelled by the value itself unless <paramref name="label"/> says otherwise.</summary>
     private static SettingOption[] Options(ISetting setting, Func<string, string>? label = null)
@@ -43,6 +43,13 @@ public static class SettingsCatalogue
         new("suggestApps", Tracking, "Suggest apps I use", "Offer running apps you have not added yet.", SettingKind.Switch, Setting.SuggestApps),
 
         new("steamAutoTrack", Tracking, "Track Steam games", "Add newly installed Steam games automatically.", SettingKind.Switch, Setting.SteamAutoTrack),
+
+        // the first and last of these say more when another device is synced (SettingsView)
+        new("dailiesEnabled", Dailies, "Track dailies on this PC", "Shows on Today and in reminders.", SettingKind.Switch, Setting.DailiesEnabled),
+        new("dailiesEvening", Dailies, "Evening reminder", "One notification if any are still left.", SettingKind.Segmented, Setting.DailiesEvening, Options(Setting.DailiesEvening)),
+        new("dailiesLastCall", Dailies, "Last call", "Again before a reset, if that game isn\u2019t done.", SettingKind.Segmented, Setting.DailiesLastCall, Options(Setting.DailiesLastCall, v => v == "0" ? "Off" : v + "h before")),
+        new("dailiesRemindLater", Dailies, "Remind me at sign-in", "When the PC was off at reminder time.", SettingKind.Switch, Setting.DailiesRemindLater),
+        new("dailiesGames", Dailies, "Games", "Reset times and what counts as done.", SettingKind.Button),
 
         new("theme", Appearance, "Theme", "Follows Windows when set to System", SettingKind.Segmented, Setting.Theme, Options(Setting.Theme)),
         new("accent", Appearance, "Accent", "The highlight colour used across the app.", SettingKind.Segmented, Setting.Accent, Options(Setting.Accent)),

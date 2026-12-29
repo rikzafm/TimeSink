@@ -33,6 +33,9 @@ public class FlyoutHostTests
         public void ResetShow() => Calls.Add("reset");
         public void SignalShow() => Calls.Add("show");
         public void SignalClose() => Calls.Add("close");
+        public void SignalScreen() => Calls.Add("screen");
+        public bool Switched { get; set; } // the UI took the hand-off file
+        public bool HandoffPending() => !Switched;
     }
 
     private static (FlyoutHost Host, FakePort Port, Func<DateTime> Now, Action<TimeSpan> Advance, Action<bool> SetInstant) Make()
@@ -175,6 +178,76 @@ public class FlyoutHostTests
         host.OnTrayClick();
 
         port.Calls.Should().BeEmpty();
+    }
+
+    // ---- clicking a notification ----
+
+    private static readonly FlyoutLaunchArgs OnDailies = Geometry with { Screen = FlyoutLaunchArgs.DailiesScreen };
+
+    [Fact]
+    public void A_notification_click_with_no_ui_starts_one_on_the_screen_it_names()
+    {
+        var (host, port, _, _, _) = Make();
+        host.OnNotificationClick(FlyoutLaunchArgs.DailiesScreen);
+        port.Calls.Should().Equal("start " + string.Join(' ', OnDailies.ToArgs()));
+    }
+
+    [Fact]
+    public void A_notification_click_on_a_standby_ui_hands_it_the_screen_and_wakes_it()
+    {
+        var (host, port, _, _, _) = Make();
+        host.OnTrayHover();
+        port.Calls.Clear();
+        host.OnNotificationClick(FlyoutLaunchArgs.DailiesScreen);
+        port.Calls.Should().Equal("handoff " + OnDailies.ToFileText(), "show");
+    }
+
+    [Fact]
+    public void A_notification_click_while_the_flyout_shows_switches_it_and_never_closes_it()
+    {
+        var (host, port, _, advance, _) = Make();
+        host.OnTrayClick();
+        advance(TimeSpan.FromSeconds(3));
+        port.Calls.Clear();
+        host.OnNotificationClick(FlyoutLaunchArgs.DailiesScreen);
+        host.OnNotificationClick(null); // a goal alert has no screen of its own
+        port.Calls.Should().Equal("handoff " + OnDailies.ToFileText(), "screen");
+    }
+
+    [Fact]
+    public void A_flyout_that_the_click_itself_closed_is_opened_again_on_the_screen()
+    {
+        var (host, port, _, _, setInstant) = Make();
+        setInstant(true); // no standby may take the place of the one asked for
+        host.OnTrayClick();
+        host.OnNotificationClick(FlyoutLaunchArgs.DailiesScreen); // it lost the focus and is on its way out
+        port.Calls.Clear();
+        port.Started[0].Exit();
+        port.Calls.Should().Equal("start " + string.Join(' ', OnDailies.ToArgs()));
+    }
+
+    [Fact]
+    public void A_flyout_that_did_switch_is_not_opened_again_when_the_user_closes_it()
+    {
+        var (host, port, _, _, _) = Make();
+        host.OnTrayClick();
+        host.OnNotificationClick(FlyoutLaunchArgs.DailiesScreen);
+        port.Switched = true;
+        port.Calls.Clear();
+        port.Started[0].Exit();
+        port.Calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void A_notification_click_right_after_the_flyout_closed_opens_it()
+    {
+        var (host, port, _, advance, _) = Make();
+        host.OnTrayClick();
+        port.Started[0].Exit();
+        port.Calls.Clear();
+        advance(TimeSpan.FromMilliseconds(50)); // a tray click would be ignored now
+        host.OnNotificationClick(null);
+        port.Calls.Should().Equal("start " + string.Join(' ', Geometry.ToArgs()));
     }
 
     [Fact]

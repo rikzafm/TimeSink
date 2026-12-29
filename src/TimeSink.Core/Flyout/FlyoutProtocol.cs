@@ -12,6 +12,9 @@ public static class FlyoutProtocol
     /// <summary>Set by the Agent to reveal a standby UI, after it has written <see cref="HandoffPath"/>.</summary>
     public const string ShowEventName = @"Local\TimeSink.UI.Show";
 
+    /// <summary>Set by the Agent to switch a UI that is showing to another screen, after it has written <see cref="HandoffPath"/>. The UI deletes the file once it has switched.</summary>
+    public const string ScreenEventName = @"Local\TimeSink.UI.Screen";
+
     /// <summary>The UI builds and renders off-screen, then waits for <see cref="ShowEventName"/> (or exits when idle).</summary>
     public const string StandbyArg = "--standby";
 

@@ -82,6 +82,7 @@ public sealed partial class AddAppView
         card.Margin = new Thickness(0, 0, 0, 16);
         card.Child = group;
         sections.Children.Add(card);
+        if (app.Kind == AppKind.Gacha) sections.Children.Add(DailiesSection(app));
         sections.Children.Add(IconRowSlot(app));
         sections.Children.Add(MergedSection(app));
         sections.Children.Add(AboutSection(app));
@@ -98,6 +99,8 @@ public sealed partial class AddAppView
         root.Focusable = true;
         if (_nav.State.ClearStep > 0) root.Children.Add(ClearModal(app));
         else root.Loaded += (_, _) => root.Focus(); // so Esc works before anything is clicked
+        // a click anywhere else ends typing a reset time, which stores it
+        root.PreviewMouseDown += (_, _) => { if (Keyboard.FocusedElement is ResetTimeBox { IsMouseOver: false }) Keyboard.ClearFocus(); };
         // Esc leaves the screen; while a text box has focus it only cancels that edit, and an open modal answers No itself
         root.PreviewKeyDown += (_, e) =>
         {
@@ -187,7 +190,11 @@ public sealed partial class AddAppView
     }
 
     /// <summary>A section with a title and a muted line on the left and one control on the right.</summary>
-    private UIElement SettingsRow(Border section, string titleKey, string subKey, UIElement control)
+    private UIElement SettingsRow(Border section, string titleKey, string subKey, UIElement control) =>
+        SettingsRow(section, titleKey, Text(StrKey(subKey), "Double.FontSize.Small", "Brush.TextMuted"), control);
+
+    /// <summary>The same with a muted line the caller keeps, to change its words.</summary>
+    private UIElement SettingsRow(Border section, string titleKey, TextBlock sub, UIElement control)
     {
         var g = new Grid();
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -195,7 +202,6 @@ public sealed partial class AddAppView
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
         var title = Text(StrKey(titleKey), "Double.FontSize.Body", "Brush.Text");
         title.FontWeight = FontWeights.SemiBold;
-        var sub = Text(StrKey(subKey), "Double.FontSize.Small", "Brush.TextMuted");
         sub.TextWrapping = TextWrapping.Wrap;
         sub.Margin = new Thickness(0, 2, 0, 0);
         texts.Children.Add(title);

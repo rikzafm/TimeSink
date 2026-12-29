@@ -1,7 +1,9 @@
+using TimeSink.Core.Dailies;
+
 namespace TimeSink.Core.Apps;
 
 /// <summary>What an <see cref="AppChange"/> does to an app.</summary>
-public enum ChangeKind { Rename, SetKind, SetBackground, Retire, Restore, MakeMain, Unmerge, ClearHistory, SetIcon }
+public enum ChangeKind { Rename, SetKind, SetBackground, Retire, Restore, MakeMain, Unmerge, ClearHistory, SetIcon, SetDaily }
 
 /// <summary>
 /// One edit to an app in the library, built with the factory for its <see cref="ChangeKind"/> and applied with
@@ -17,6 +19,7 @@ public sealed class AppChange
     internal AppKind GameKind { get; private init; }
     internal bool Background { get; private init; }
     internal byte[] Icon { get; private init; } = [];
+    internal DailySetup Daily { get; private init; } = new(true, null);
     internal IReadOnlyList<string> ExePaths { get; private init; } = [];
 
     /// <summary>Changes the name shown everywhere. A blank name (or an unknown app) is <see cref="CatalogueOutcome.Rejected"/>.</summary>
@@ -46,6 +49,9 @@ public sealed class AppChange
 
     /// <summary>Stores <paramref name="png"/> as the app's icon (decision 153).</summary>
     public static AppChange SetIcon(long appId, byte[] png) => new(ChangeKind.SetIcon, appId) { Icon = png };
+
+    /// <summary>Stores the Daily of the app's group: its reset time, Done rule and whether it is on.</summary>
+    public static AppChange SetDaily(long appId, DailySetup daily) => new(ChangeKind.SetDaily, appId) { Daily = daily };
 
     /// <summary>Deletes the recorded time of the app and of everything merged into it.</summary>
     public static AppChange ClearHistory(long appId) => new(ChangeKind.ClearHistory, appId);

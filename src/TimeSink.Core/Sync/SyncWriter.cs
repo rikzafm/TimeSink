@@ -93,10 +93,11 @@ public static class SyncWriter
                 hashHex = Convert.ToHexStringLower(hashBytes);
             }
 
-            // 3. Create manifest (schema 5, Encrypted flag)
+            // 3. Create manifest. The snapshot has its own schema version: a database migration must not raise it, or a device
+            // without that migration refuses the file (SyncReader rejects newer versions).
             var manifest = new SyncManifest(
                 Format: 1,
-                SchemaVersion: Math.Max(5, Migrator.Shipped.Max(m => m.Version)),
+                SchemaVersion: SyncManifest.CurrentSchemaVersion,
                 AppVersion: appVersion,
                 DeviceId: localDeviceId,
                 DeviceName: localDeviceName,
@@ -148,7 +149,7 @@ public static class SyncWriter
 
             using var cmd = snapConn.CreateCommand();
             cmd.CommandText = $"""
-                PRAGMA user_version = {Math.Max(5, Migrator.Shipped.Max(m => m.Version))};
+                PRAGMA user_version = {SyncManifest.CurrentSchemaVersion};
 
                 CREATE TABLE apps (
                     id             INTEGER PRIMARY KEY,
@@ -196,6 +197,16 @@ public static class SyncWriter
                     target_device_id TEXT NOT NULL,
                     target_exe_path TEXT NOT NULL DEFAULT '',
                     target_bundle_id TEXT NOT NULL DEFAULT ''
+                );
+
+                CREATE TABLE app_dailies (
+                    device_id    TEXT NOT NULL,
+                    exe_path     TEXT NOT NULL DEFAULT '',
+                    bundle_id    TEXT NOT NULL DEFAULT '',
+                    enabled      INTEGER NOT NULL,
+                    reset_minute INTEGER NULL,
+                    done_rule    TEXT NOT NULL,
+                    updated_utc  INTEGER NOT NULL
                 );
                 """;
             cmd.ExecuteNonQuery();
@@ -262,6 +273,11 @@ public static class SyncWriter
                 JOIN main.apps c ON c.id = a.canonical_id
                 WHERE (a.device_id = $devId OR c.device_id = $devId)
                   AND a.device_id != c.device_id;
+
+                INSERT INTO snap.app_dailies (device_id, exe_path, bundle_id, enabled, reset_minute, done_rule, updated_utc)
+                SELECT a.device_id, a.exe_path, COALESCE(a.bundle_id, ''), d.enabled, d.reset_minute, d.done_rule, d.updated_utc
+                FROM main.app_dailies d
+                JOIN main.apps a ON a.id = d.app_id;
                 """;
             cmd.Parameters.AddWithValue("$devId", localDeviceId);
             cmd.ExecuteNonQuery();

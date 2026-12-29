@@ -72,10 +72,25 @@ public static class Setting
     public static Setting<string?> Text(string key) =>
         new(key, null, (string stored, out string? value) => { value = stored; return stored.Length > 0; }, s => s ?? "");
 
+    /// <summary>App ids joined by commas. Empty when never stored, or when any part is not a whole number.</summary>
+    public static Setting<IReadOnlyList<long>> Ids(string key) =>
+        new(key, [], ParseIds, ids => string.Join(',', ids.Select(id => id.ToString(CultureInfo.InvariantCulture))));
+
     private static bool ParseSwitch(string stored, out bool value)
     {
         value = stored == "true";
         return stored is "true" or "false";
+    }
+
+    private static bool ParseIds(string stored, out IReadOnlyList<long> value)
+    {
+        var parts = stored.Length == 0 ? [] : stored.Split(',');
+        var ids = new long[parts.Length];
+        value = ids;
+        for (var i = 0; i < parts.Length; i++)
+            if (!long.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out ids[i]))
+                return false;
+        return true;
     }
 
     // ---- User settings: each has a row on the Settings page ----
@@ -97,6 +112,11 @@ public static class Setting
 
     public static readonly Setting<bool> GoalAlerts = Switch("alerts.goals", true);
     public static readonly Setting<bool> WeeklySummary = Switch("alerts.weekly", false);
+
+    public static readonly Setting<bool> DailiesEnabled = Switch("dailies.enabled", true);
+    public static readonly Setting<string> DailiesEvening = Choice("dailies.evening", "21:00", "20:00", "21:00", "22:00", "23:00", "Off");
+    public static readonly Setting<int> DailiesLastCall = Number("dailies.lastCall", 1, 0, 1, 2, 3);
+    public static readonly Setting<bool> DailiesRemindLater = Switch("dailies.remindLater", true);
 
     public static readonly Setting<string> BackupMode = Choice("backup.mode", "Daily", "Off", "Daily", "Weekly");
 
@@ -143,6 +163,10 @@ public static class Setting
     public static readonly Setting<string?> AlertsSent = Text("alerts.sent");
     public static readonly Setting<string?> AlertsWeeklyLast = Text("alerts.weeklyLast");
 
+    public static readonly Setting<bool> DailiesFolded = Switch("dailies.folded", false);
+    public static readonly Setting<IReadOnlyList<long>> DailiesSkipped = Ids("dailies.skipped");
+    public static readonly Setting<string?> DailiesSent = Text("dailies.sent");
+
     /// <summary>
     /// Stored as "1" by builds before this module existed, so an already repaired database stays repaired. The key ends in 4
     /// because the earlier passes used the exe icon alone (1, 2) and Steam's art for every Steam game (3, decision 152, reversed by 154).
@@ -156,5 +180,6 @@ public static class Setting
         Theme, Accent, Compact, AppIcon, GoalAlerts, WeeklySummary, BackupMode,
         LastTab, LastYearView, AllLayout, InstantOpen, GamesOnly, BackupLastUtc, BackupFolder, AlertsSent, AlertsWeeklyLast, SteamIconsRepaired,
         SyncEnabled, SyncEncrypted, SyncFolder, SyncState, SyncLastError, SyncLastExportUtc, SyncLastImportUtc, SyncEnabledUtc, DeviceScope, DeviceId, DeviceName, ShortDeviceNames, WrappedGroupByPlatform,
+        DailiesEnabled, DailiesEvening, DailiesLastCall, DailiesRemindLater, DailiesFolded, DailiesSkipped, DailiesSent,
     ];
 }

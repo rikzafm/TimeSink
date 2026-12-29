@@ -88,6 +88,7 @@ then turns it into Today, Week, Month, Year and All-time views in a flyout above
 
 ### 🔔 Gentle nudges
 
+- **Gacha dailies.** Tell TimeSink when each gacha game resets. Today then shows which ones you have not opened yet and how long is left, with a reminder in the evening and a last call before the reset. Opening the game is all it takes to mark it done, on either computer.
 - Goal and limit alerts.
 - A weekly summary notification.
 - Nothing ever blocks or closes an app.
@@ -234,7 +235,8 @@ TimeSink can optionally synchronize usage between your Mac and Windows PC:
 3. Each device exports a self-contained snapshot `<deviceId>.tssync` into the folder and ingests the other machine's snapshots.
 4. In **All devices** scope, headline uptime calculates the true union uptime with overlapping hours counted once (`headline = sum(devices) - onBoth`).
 5. Matching apps across devices (e.g. Chrome on Windows and Chrome on Mac) can be linked with one click in the **Merge** screen.
-6. Devices can be renamed, forgotten (preserving history), or purged with typed `DELETE` confirmation. No sockets, servers, or cloud accounts required.
+6. Reset times of gacha games are shared; each computer has its own switch for dailies and its own reminders.
+7. Devices can be renamed, forgotten (preserving history), or purged with typed `DELETE` confirmation. No sockets, servers, or cloud accounts required.
 
 ### 🗂️ Where your data lives
 

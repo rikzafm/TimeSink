@@ -7,7 +7,7 @@ public class SettingsCatalogueTests
 {
     [Fact]
     public void Sections_appear_in_the_designed_order()
-        => SettingsCatalogue.Sections.Should().Equal("General", "Tracking", "Appearance", "Devices and sync", "Notifications", "Backup and data", "About");
+        => SettingsCatalogue.Sections.Should().Equal("General", "Tracking", "Gacha dailies", "Appearance", "Devices and sync", "Notifications", "Backup and data", "About");
 
     [Theory]
     [InlineData("startup.enabled", "true")]
@@ -17,6 +17,10 @@ public class SettingsCatalogueTests
     [InlineData("tracking.minSessionSeconds", "15")]
     [InlineData("tracking.suggestApps", "true")]
     [InlineData("steam.autoTrack", "true")]
+    [InlineData("dailies.enabled", "true")]
+    [InlineData("dailies.evening", "21:00")]
+    [InlineData("dailies.lastCall", "1")]
+    [InlineData("dailies.remindLater", "true")]
     [InlineData("ui.theme", "System")]
     [InlineData("ui.accent", "Lime")]
     [InlineData("ui.compact", "false")]

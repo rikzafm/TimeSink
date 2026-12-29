@@ -96,6 +96,61 @@ public class AppSettingsTests : IDisposable
     }
 
     [Fact]
+    public void Every_dailies_setting_reads_its_default_when_nothing_is_stored()
+    {
+        var settings = AppSettings.ForFile(_path);
+        settings.Get(Setting.DailiesEnabled).Should().BeTrue();
+        settings.Get(Setting.DailiesEvening).Should().Be("21:00");
+        settings.Get(Setting.DailiesLastCall).Should().Be(1);
+        settings.Get(Setting.DailiesRemindLater).Should().BeTrue();
+        settings.Get(Setting.DailiesFolded).Should().BeFalse();
+        settings.Get(Setting.DailiesSkipped).Should().BeEmpty();
+        settings.Get(Setting.DailiesSent).Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("Off", "Off")]
+    [InlineData("23:00", "23:00")]
+    [InlineData("19:00", "21:00")]
+    public void The_evening_reminder_reads_only_the_offered_times(string stored, string expected)
+    {
+        new FileSettingsSource(_path).Set(Setting.DailiesEvening.Key, stored);
+        AppSettings.ForFile(_path).Get(Setting.DailiesEvening).Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("3", 3)]
+    [InlineData("4", 1)]
+    public void The_last_call_reads_only_the_offered_hours(string stored, int expected)
+    {
+        new FileSettingsSource(_path).Set(Setting.DailiesLastCall.Key, stored);
+        AppSettings.ForFile(_path).Get(Setting.DailiesLastCall).Should().Be(expected);
+    }
+
+    [Fact]
+    public void Skipped_dailies_round_trip_as_ids_joined_by_commas()
+    {
+        var settings = AppSettings.ForFile(_path);
+        settings.Set(Setting.DailiesSkipped, [3, 17]);
+        new FileSettingsSource(_path).Get(Setting.DailiesSkipped.Key).Should().Be("3,17");
+        settings.Get(Setting.DailiesSkipped).Should().Equal(3, 17);
+        settings.Set(Setting.DailiesSkipped, []);
+        settings.Get(Setting.DailiesSkipped).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("3,x")]
+    [InlineData("3,")]
+    [InlineData("-3")]
+    [InlineData("3, 17")]
+    public void Skipped_dailies_with_a_part_that_is_not_a_whole_number_read_as_empty(string stored)
+    {
+        new FileSettingsSource(_path).Set(Setting.DailiesSkipped.Key, stored);
+        AppSettings.ForFile(_path).Get(Setting.DailiesSkipped).Should().BeEmpty();
+    }
+
+    [Fact]
     public void Both_adapters_see_the_same_values()
     {
         using var db = Db.Open(_path);

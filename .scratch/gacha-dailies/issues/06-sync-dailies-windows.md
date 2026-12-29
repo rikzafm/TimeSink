@@ -1,6 +1,6 @@
 # 06 Share reset times through sync (Windows and the format)
 
-Status: ready-for-agent
+Status: resolved
 Spec: ../spec.md (Data, Sync)
 Blocked by: 01
 
@@ -18,3 +18,17 @@ Blocked by: 01
 - A game done on the other device shows as done, with that device's name.
 
 ## Comments
+## Answer
+
+Done 2026-12-30, uncommitted. Optional `app_dailies` in `SyncWriter` and `SyncReader`; format in `shared/sync-format.md` 4.2 and 4.3.
+
+| Done when | Result |
+|---|---|
+| Round trip, newer edit wins, same file twice changes nothing | `DailiesSyncTests` |
+| `updated_utc` never rewritten | `Several_rounds_change_nothing_more_and_no_device_rewrites_the_time_of_a_change` |
+| The previous release's reader accepts a new snapshot | Core of commit 18805b8 (database version 5) read a file written by this version: Success, and its app arrived |
+| `dailies.*` never in a snapshot | `Settings_are_never_in_a_snapshot` |
+| Done on the other device shows done with its name | `A_game_opened_on_the_other_device_is_done_and_names_that_device` |
+
+- `SyncReader` now compares with `CurrentSchemaVersion`, not with the latest migration.
+- `SyncHost` also notices a changed Daily by itself, in case the request for an export is missed.

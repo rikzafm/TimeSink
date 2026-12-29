@@ -14,6 +14,9 @@ public enum FlyoutCommand
     /// <summary>A UI is showing: signal it to close.</summary>
     Close,
 
+    /// <summary>A UI is showing: hand it the screen to switch to. It stays open.</summary>
+    SwitchScreen,
+
     /// <summary>Start a hidden UI that gives up when idle, so a following click is near-instant.</summary>
     StartStandby,
 
@@ -27,6 +30,7 @@ public enum FlyoutCommand
 /// <list type="bullet">
 /// <item>A click while a UI is showing closes it; otherwise it opens one (waking a standby UI when there is one).</item>
 /// <item>The click that closes the flyout by deactivating it must not reopen it, so a click within <see cref="Debounce"/> of the UI exiting does nothing.</item>
+/// <item>A click on a notification always ends with the flyout open: it switches a showing one to the screen asked for and never closes it.</item>
 /// <item>A hover starts a standby UI, at most once per <see cref="HoverCooldown"/>, and never while a UI is running.</item>
 /// <item>When the UI exits with <c>ui.instantOpen</c> on, a kept standby UI is started at once. Nothing else starts one, so with it on the first click after the Agent starts is a cold open.</item>
 /// </list>
@@ -48,6 +52,17 @@ public sealed class FlyoutLifecycle
     {
         if (uiAlive && Shown) return FlyoutCommand.Close;
         if (_lastExit is { } exited && utcNow - exited <= Debounce) return FlyoutCommand.None;
+        Shown = true;
+        return uiAlive ? FlyoutCommand.RevealStandby : FlyoutCommand.OpenCold;
+    }
+
+    /// <summary>
+    /// A notification was clicked. The click may just have closed the flyout by deactivating it, so <see cref="Debounce"/> does not apply.
+    /// </summary>
+    /// <param name="toScreen">Whether the notification leads to a screen of its own; if not, a flyout that is showing is left alone.</param>
+    public FlyoutCommand OnNotificationClick(bool uiAlive, bool toScreen)
+    {
+        if (uiAlive && Shown) return toScreen ? FlyoutCommand.SwitchScreen : FlyoutCommand.None;
         Shown = true;
         return uiAlive ? FlyoutCommand.RevealStandby : FlyoutCommand.OpenCold;
     }

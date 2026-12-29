@@ -67,7 +67,7 @@ The manifest contains metadata used to validate the snapshot before opening the 
 | Field | Type | Description |
 |---|---|---|
 | `format` | integer | Sync specification format version (currently `1`). |
-| `schemaVersion` | integer | SQLite schema version of `snapshot.db` (matches `PRAGMA user_version`, `5`). |
+| `schemaVersion` | integer | Version of the tables in `snapshot.db` (matches its `PRAGMA user_version`). Fixed at `5`; see section 4.2. |
 | `appVersion` | string | Display version of the writing application. |
 | `deviceId` | string | UUID of the device that wrote the snapshot. |
 | `deviceName` | string | User-visible device name (default: computer name). |
@@ -84,12 +84,16 @@ The manifest contains metadata used to validate the snapshot before opening the 
 The SQLite database inside the archive contains only tables and columns necessary for cross-device usage reporting:
 
 ### Tables Included
-- `apps`: Only apps associated with this `device_id`. Includes `app_id`, `name`, `exe_path`, `bundle_id`, `device_id`, `is_background`, `kind`, and `icon_png` (capped to standard 256x256 app icons).
-- `sessions`: Only sessions belonging to apps for this `device_id`.
-- `schema_version`: Holds `version = 4`.
+- `apps`: This device's apps, the apps they are merged with, and any app whose name, type or Background flag was changed here (`updated_utc > 0`). Columns: `id`, `canonical_id`, `exe_path`, `bundle_id`, `device_id`, `package_family`, `display_name`, `category`, `state`, `added_utc`, `retired_utc`, `is_background`, `kind`, `updated_utc`.
+- `sessions`: Only sessions belonging to apps of this `device_id`.
+- `icons`: The stored icon of every app in `apps` (`app_id`, `png`, `hash`).
+- `cross_device_merges`: Merges between an app of this device and one of another device, each app named by device, path and bundle id.
+- `app_dailies` (optional): When each Gacha game's Daily resets and what makes it done; see section 4.3.
+
+The schema version is only in `PRAGMA user_version` and in the manifest. There is no `schema_version` table.
 
 ### Tables Excluded
-- `settings`: Local configuration is never shared.
+- `settings`: Local configuration is never shared, the `dailies.*` reminder settings included.
 - `devices`: Managed locally by each device.
 - Unrelated internal logs or caches.
 
@@ -106,6 +110,34 @@ When `encrypted` is `true`:
   - Windows: DPAPI encrypted at `%LocalAppData%\TimeSink\.synckey`.
   - macOS: Keychain Services (`com.timesink.synckey`, `kSecClassGenericPassword`).
   - Passphrase is NEVER stored in the SQLite settings database.
+
+### 4.2 Schema Version
+
+`schemaVersion` (and `user_version`) describes the snapshot, not the writer's database. It is the constant `CurrentSchemaVersion`, `5`, on both platforms, and a new database migration does not raise it.
+
+- A reader refuses a file whose `schemaVersion` is higher than the one it knows (**Update required**). Raising it therefore stops sync until every device is updated.
+- Raise it only for a change an older reader cannot safely ignore, such as a column with a new meaning.
+- Add an optional table without raising it. A reader checks that such a table exists before reading it, and ignores tables it does not know.
+
+### 4.3 `app_dailies` (optional)
+
+```sql
+CREATE TABLE app_dailies (
+    device_id    TEXT NOT NULL,
+    exe_path     TEXT NOT NULL DEFAULT '',
+    bundle_id    TEXT NOT NULL DEFAULT '',
+    enabled      INTEGER NOT NULL,   -- 0 or 1
+    reset_minute INTEGER NULL,       -- local minutes after midnight, 0 to 1439
+    done_rule    TEXT NOT NULL,      -- 'open' or 'play10'
+    updated_utc  INTEGER NOT NULL    -- Unix seconds of the user's change
+);
+```
+
+- The writer sends every stored row, also one set here for an app of the other device. The app is named by device, path and bundle id, because app ids differ between devices.
+- The reader looks the app up by `(device_id, exe_path)`, then by `(device_id, bundle_id)`, after it has imported the apps.
+- Last write wins: a row replaces the local one only when its `updated_utc` is greater. The incoming `updated_utc` is stored as it is, never replaced with the current time, so two devices do not send a change back and forth.
+- A row for an unknown app, or with a value outside the ranges above, is ignored.
+- A file without this table is normal: it was written by a version without dailies.
 
 ---
 
@@ -124,7 +156,7 @@ Sessions are keyed uniquely by:
 ### 5.2 Edge Cases and Error Handling
 
 1. **Hash mismatch**: If the SHA-256 hash of extracted `snapshot.db` does not match `manifest.json.hash`, the snapshot is considered corrupt or incomplete. It is ignored and logged.
-2. **Newer format version**: If `format > 1` or `schemaVersion` is higher than supported, the file is ignored, a log entry is written, and the Devices screen shows **Update required**.
+2. **Newer format version**: If `format > 1` or `schemaVersion` is higher than the reader's `CurrentSchemaVersion`, the file is ignored, a log entry is written, and the Devices screen shows **Update required**.
 3. **Cloud placeholders (OneDrive / iCloud / Dropbox)**:
    - On macOS, OneDrive placeholders live in `~/Library/CloudStorage/OneDrive-...` with dataless file attributes.
    - Files marked as cloud placeholders (not yet downloaded locally) are not opened.

@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using TimeSink.Core.Dailies;
 using TimeSink.Core.Devices;
 
 namespace TimeSink.Core.Apps;
@@ -216,13 +217,14 @@ public sealed class AppCatalogue
                 case ChangeKind.MakeMain: if (!lib.MakeMain(change.AppId)) return CatalogueOutcome.Rejected; break;
                 case ChangeKind.Unmerge: lib.Unmerge(change.AppId); break;
                 case ChangeKind.ClearHistory: lib.ClearHistory(change.AppId); break;
+                case ChangeKind.SetDaily: DailyStore.Save(_dbPath, change.AppId, change.Daily, now); break;
                 case ChangeKind.SetIcon: lib.PutChosenIcon(change.AppId, change.Icon); _icons.Replace(change.AppId, change.Icon); break;
             }
         }
         catch (Exception e) when (IsBusyOrMissing(e)) { return CatalogueOutcome.Unavailable; }
         if (change.Kind == ChangeKind.Retire) foreach (var path in change.ExePaths) NoteStopped(path);
         else if (change.Kind == ChangeKind.Restore) foreach (var path in change.ExePaths) NoteAddedElsewhere(path);
-        if (change.Kind is ChangeKind.SetKind or ChangeKind.Rename or ChangeKind.SetBackground or ChangeKind.MakeMain or ChangeKind.Unmerge)
+        if (change.Kind is ChangeKind.SetKind or ChangeKind.Rename or ChangeKind.SetBackground or ChangeKind.MakeMain or ChangeKind.Unmerge or ChangeKind.SetDaily)
         {
             try
             {

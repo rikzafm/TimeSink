@@ -9,6 +9,7 @@ internal sealed class WindowsFlyoutPort : IFlyoutPort
 {
     private readonly nint _hwnd;
     private EventWaitHandle? _showEvent;
+    private uint _uiPid;
 
     public WindowsFlyoutPort(nint hwnd) => _hwnd = hwnd;
 
@@ -29,7 +30,8 @@ internal sealed class WindowsFlyoutPort : IFlyoutPort
 
         var p = Process.Start(psi);
         if (p is null) return null;
-        NativeMethods.AllowSetForegroundWindow((uint)p.Id);
+        _uiPid = (uint)p.Id;
+        NativeMethods.AllowSetForegroundWindow(_uiPid);
         var ui = new UiProcess(p);
         p.EnableRaisingEvents = true;
         p.Exited += (_, _) => onExited(ui);
@@ -66,6 +68,15 @@ internal sealed class WindowsFlyoutPort : IFlyoutPort
         try { using var ev = EventWaitHandle.OpenExisting(FlyoutProtocol.CloseEventName); ev.Set(); }
         catch (WaitHandleCannotBeOpenedException) { }
     }
+
+    public void SignalScreen()
+    {
+        NativeMethods.AllowSetForegroundWindow(_uiPid);
+        try { using var ev = EventWaitHandle.OpenExisting(FlyoutProtocol.ScreenEventName); ev.Set(); }
+        catch (WaitHandleCannotBeOpenedException) { }
+    }
+
+    public bool HandoffPending() => File.Exists(FlyoutProtocol.HandoffPath);
 
     private EventWaitHandle ShowEvent() =>
         _showEvent ??= new EventWaitHandle(false, EventResetMode.AutoReset, FlyoutProtocol.ShowEventName);
