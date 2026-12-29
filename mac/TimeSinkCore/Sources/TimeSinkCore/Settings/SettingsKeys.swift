@@ -77,4 +77,13 @@ public enum SettingKeys {
     public static let shortDeviceNames = "devices.shortNames"
     public static let wrappedGroupByPlatform = "devices.wrappedGroupByPlatform"
     public static let allLayout = "all.layout"
+
+    public static let dailiesEnabled = "dailies.enabled"
+    public static let dailiesEvening = "dailies.evening"
+    public static let dailiesLastCall = "dailies.lastCall"
+    public static let dailiesRemindLater = "dailies.remindLater"
+    // Internal state: no row on the Settings page.
+    public static let dailiesFolded = "dailies.folded"
+    public static let dailiesSkipped = "dailies.skipped"
+    public static let dailiesSent = "dailies.sent"
 }

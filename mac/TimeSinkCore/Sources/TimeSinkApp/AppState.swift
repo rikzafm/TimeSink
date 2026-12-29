@@ -107,6 +107,23 @@ public final class AppState: ObservableObject {
     @Published public var appSettingsShowingStopConfirm: Bool = false
     @Published public var appDetailShowingSettings: Bool = false
 
+    // Gacha dailies (AppState+Dailies.swift)
+    @Published public var dailies = DailiesResult()
+    @Published public var gamesToSetUp: [GameToSetUp] = []
+    @Published public var reminderSettings = ReminderSettings()
+    @Published public var dailiesFolded: Bool = false
+    @Published public var showingDailies: Bool = false
+    @Published public var dailiesEditingAppId: Int64?
+    @Published public var settingsScrollToDailies: Bool = false
+    @Published public var notificationAccess: NotificationAccess = .unavailable
+    /// Set while a reset time field has the focus: Escape restores its stored time instead of clearing it.
+    public var restoreFocusedField: (() -> Void)?
+    /// Called when the user sets up a Daily or turns a reminder on, the moment to ask for notification permission.
+    public var onReminderWanted: (() -> Void)?
+    public var onDailiesChanged: (() -> Void)?
+    /// Asks macOS again whether TimeSink may notify: the user can change it in System Settings at any time.
+    public var onReadNotificationAccess: (() -> Void)?
+
     public var onClosePopover: (() -> Void)?
 
     public var onMenuBarTimeChanged: ((Int64, Bool) -> Void)?
@@ -294,6 +311,7 @@ public final class AppState: ObservableObject {
         guard liveTimer == nil else { return }
         liveNowUtc = Int64(Date().timeIntervalSince1970)
         liveTickCount = 0
+        onReadNotificationAccess?()
         if let onTickRequest {
             onTickRequest()
         } else {
@@ -436,6 +454,7 @@ public final class AppState: ObservableObject {
         } catch {
             NSLog("Error executing query for \(selectedTab): \(error)")
         }
+        refreshDailies()
         onMenuBarTimeChanged?(currentTodaySeconds, showMenuBarTime)
     }
 
@@ -607,6 +626,9 @@ public final class AppState: ObservableObject {
             if let bm = try? db.scalarText("SELECT value FROM settings WHERE key = '\(SettingKeys.backupMode)';") {
                 self.backupMode = bm
             }
+
+            self.reminderSettings = ReminderSettings(db: db)
+            self.dailiesFolded = DailySettings.bool(db, SettingKeys.dailiesFolded, default: false)
 
             if let al = try? db.scalarText("SELECT value FROM settings WHERE key = '\(SettingKeys.allLayout)';"), !al.isEmpty {
                 self.allLayout = al
@@ -840,19 +862,14 @@ public final class AppState: ObservableObject {
 
     public func deleteDeviceHistory(deviceId: String) {
         do {
-            try db.transaction {
-                try db.exec("DELETE FROM sessions WHERE app_id IN (SELECT id FROM apps WHERE device_id = '\(deviceId)');")
-                try db.exec("DELETE FROM daily_usage WHERE app_id IN (SELECT id FROM apps WHERE device_id = '\(deviceId)');")
-                try db.exec("DELETE FROM icons WHERE app_id IN (SELECT id FROM apps WHERE device_id = '\(deviceId)');")
-                try db.exec("DELETE FROM apps WHERE device_id = '\(deviceId)';")
-                try db.exec("DELETE FROM devices WHERE device_id = '\(deviceId)';")
-                try db.exec("DELETE FROM settings WHERE key = '\(SyncReader.fingerprintKey(deviceId: deviceId).replacingOccurrences(of: "'", with: "''"))';")
-            }
+            try DeviceHistory.delete(db: db, deviceId: deviceId)
             let acc = UsageAccumulator(store: SQLiteSessionStore(db: db), timeZone: .current)
             try acc.rebuildAll()
             loadDeviceInfo()
             refresh()
-        } catch {}
+        } catch {
+            NSLog("Failed to delete the history of device \(deviceId): \(error)")
+        }
     }
 
     public func findMatchingCrossDeviceApps() -> [String] {
@@ -1124,6 +1141,11 @@ public struct DeviceRow: Identifiable {
 
 extension AppState {
     public func handleEscape() {
+        if let restoreFocusedField {
+            restoreFocusedField()
+            return
+        }
+
         // 1. Text field focus (AppKit)
         if checkAndHandleTextFieldEscape() {
             return
@@ -1186,6 +1208,10 @@ extension AppState {
             appDetailShowingSettings = false
             return
         }
+        if dailiesEditingAppId != nil {
+            closeDailiesAppSettings()
+            return
+        }
 
         // 3. Full overlays
         if showingSettings {
@@ -1203,6 +1229,10 @@ extension AppState {
         }
         if selectedAppDetailId != nil {
             closeAppDetail()
+            return
+        }
+        if showingDailies {
+            showingDailies = false
             return
         }
 
@@ -1241,6 +1271,7 @@ extension AppState {
         showingSettings = false
         showingAddApp = false
         selectedAppDetailId = nil
+        leaveDailies()
         daysBack = 0
         selectedTab = .today
         refresh()
@@ -1250,6 +1281,7 @@ extension AppState {
         showingSettings = false
         showingAddApp = false
         selectedAppDetailId = nil
+        leaveDailies()
         selectedTab = tab
     }
 
@@ -1266,6 +1298,7 @@ extension AppState {
         } else {
             showingAddApp = false
             selectedAppDetailId = nil
+            leaveDailies()
             showingSettings = true
             showingKeyboardGuide = true
         }
@@ -1277,6 +1310,7 @@ extension AppState {
         } else {
             showingAddApp = false
             selectedAppDetailId = nil
+            leaveDailies()
             showingSettings = true
         }
     }
@@ -1284,6 +1318,7 @@ extension AppState {
     public func showAddApp() {
         showingSettings = false
         selectedAppDetailId = nil
+        leaveDailies()
         showingAddApp = true
     }
 
@@ -1308,7 +1343,7 @@ extension AppState {
         showingExportSheet || showingDeleteAllSheet || showingRenameMacSheet ||
         addAppEditingAppId != nil || todayEditingAppId != nil || appSettingsShowingMerge ||
         appSettingsShowingClearConfirm || appSettingsShowingStopConfirm ||
-        appDetailShowingSettings ||
+        appDetailShowingSettings || showingDailies || dailiesEditingAppId != nil ||
         (selectedTab == .today && (todayExpandedAppId != nil || daysBack > 0)) ||
         (selectedTab == .week && weeksBack > 0) ||
         (selectedTab == .month && monthsBack > 0) ||

@@ -108,6 +108,53 @@ public enum SyncReader {
         return .corrupt("Unknown integrity check failure")
     }
 
+    private static func findAppInMain(db: SQLiteDatabase, dev: String, exe: String, bundle: String) throws -> Int64? {
+        let stmtExe = try db.prepare("SELECT id FROM main.apps WHERE device_id = ?1 AND exe_path = ?2 COLLATE NOCASE LIMIT 1;")
+        try stmtExe.bind(text: dev, at: 1)
+        try stmtExe.bind(text: exe, at: 2)
+        if try stmtExe.step() { return stmtExe.columnInt64(at: 0) }
+
+        if !bundle.isEmpty {
+            let stmt = try db.prepare("SELECT id FROM main.apps WHERE device_id = ?1 AND bundle_id = ?2 LIMIT 1;")
+            try stmt.bind(text: dev, at: 1)
+            try stmt.bind(text: bundle, at: 2)
+            if try stmt.step() { return stmt.columnInt64(at: 0) }
+        }
+        return nil
+    }
+
+    /// Applies the snapshot's optional `app_dailies` table, last write wins: a row replaces the local one only when it was
+    /// changed later, and keeps its own time, so two devices never send a change back and forth. Rows for an app this database
+    /// does not have, and rows with a value it would refuse, are skipped.
+    private static func importDailies(db: SQLiteDatabase) throws {
+        guard (try db.scalarInt("SELECT COUNT(*) FROM src.sqlite_master WHERE type = 'table' AND name = 'app_dailies';") ?? 0) > 0 else { return }
+
+        let read = try db.prepare("""
+            SELECT device_id, exe_path, bundle_id, enabled, reset_minute, done_rule, updated_utc FROM src.app_dailies
+            WHERE typeof(device_id) = 'text' AND typeof(exe_path) = 'text' AND typeof(bundle_id) = 'text'
+              AND typeof(enabled) = 'integer' AND enabled IN (0, 1)
+              AND (reset_minute IS NULL OR (typeof(reset_minute) = 'integer' AND reset_minute BETWEEN 0 AND 1439))
+              AND done_rule IN ('open', 'play10') AND typeof(updated_utc) = 'integer';
+            """)
+        while try read.step() {
+            guard let appId = try findAppInMain(
+                db: db, dev: read.columnText(at: 0) ?? "", exe: read.columnText(at: 1) ?? "", bundle: read.columnText(at: 2) ?? ""
+            ) else { continue }
+            let write = try db.prepare("""
+                INSERT INTO main.app_dailies (app_id, enabled, reset_minute, done_rule, updated_utc) VALUES (?1, ?2, ?3, ?4, ?5)
+                ON CONFLICT(app_id) DO UPDATE SET enabled = excluded.enabled, reset_minute = excluded.reset_minute,
+                    done_rule = excluded.done_rule, updated_utc = excluded.updated_utc
+                WHERE excluded.updated_utc > app_dailies.updated_utc;
+                """)
+            try write.bind(int64: appId, at: 1)
+            try write.bind(int64: read.columnInt64(at: 3), at: 2)
+            if read.columnIsNull(at: 4) { try write.bindNull(at: 3) } else { try write.bind(int64: read.columnInt64(at: 4), at: 3) }
+            try write.bind(text: read.columnText(at: 5) ?? "", at: 4)
+            try write.bind(int64: read.columnInt64(at: 6), at: 5)
+            _ = try write.step()
+        }
+    }
+
     public static func `import`(
         syncFile: String,
         db: SQLiteDatabase,
@@ -170,8 +217,8 @@ public enum SyncReader {
             return SyncImportResult(status: .badHash, message: "Snapshot hash mismatch")
         }
 
-        let latestSupportedSchema: Int32 = max(5, Migrator.latestVersion)
-        if manifest.format > 1 || manifest.schemaVersion > latestSupportedSchema {
+        // The snapshot has its own version; the database's migrations say nothing about it.
+        if manifest.format > 1 || manifest.schemaVersion > SyncManifest.currentSchemaVersion {
             return SyncImportResult(
                 status: .newerFormat,
                 message: "Update required (format \(manifest.format), schema \(manifest.schemaVersion))"
@@ -505,21 +552,6 @@ public enum SyncReader {
             // Sync cross-device merges
             let hasCrossTable = try db.prepare("SELECT COUNT(*) FROM src.sqlite_master WHERE type='table' AND name='cross_device_merges';")
             if try hasCrossTable.step(), hasCrossTable.columnInt64(at: 0) > 0 {
-                func findAppInMain(dev: String, exe: String, bundle: String) throws -> Int64? {
-                    let stmtExe = try db.prepare("SELECT id FROM main.apps WHERE device_id = ?1 AND exe_path = ?2 COLLATE NOCASE LIMIT 1;")
-                    try stmtExe.bind(text: dev, at: 1)
-                    try stmtExe.bind(text: exe, at: 2)
-                    if try stmtExe.step() { return stmtExe.columnInt64(at: 0) }
-
-                    if !bundle.isEmpty {
-                        let stmt = try db.prepare("SELECT id FROM main.apps WHERE device_id = ?1 AND bundle_id = ?2 LIMIT 1;")
-                        try stmt.bind(text: dev, at: 1)
-                        try stmt.bind(text: bundle, at: 2)
-                        if try stmt.step() { return stmt.columnInt64(at: 0) }
-                    }
-                    return nil
-                }
-
                 var validSubordinates: Set<Int64> = []
                 let readCross = try db.prepare("SELECT source_device_id, source_exe_path, source_bundle_id, target_device_id, target_exe_path, target_bundle_id FROM src.cross_device_merges;")
                 while try readCross.step() {
@@ -530,8 +562,8 @@ public enum SyncReader {
                     let tExe = readCross.columnText(at: 4) ?? ""
                     let tBundle = readCross.columnText(at: 5) ?? ""
 
-                    if let sId = try findAppInMain(dev: sDev, exe: sExe, bundle: sBundle),
-                       let tId = try findAppInMain(dev: tDev, exe: tExe, bundle: tBundle),
+                    if let sId = try findAppInMain(db: db, dev: sDev, exe: sExe, bundle: sBundle),
+                       let tId = try findAppInMain(db: db, dev: tDev, exe: tExe, bundle: tBundle),
                        sId != tId {
                         let upStmt = try db.prepare("""
                             UPDATE main.apps
@@ -615,6 +647,9 @@ public enum SyncReader {
                 WHERE is_background = 0
                   AND EXISTS (SELECT 1 FROM main.apps a WHERE a.canonical_id = apps.id AND a.is_background != 0);
                 """)
+
+            // Dailies set on the other device
+            try importDailies(db: db)
 
             // Merge icons
             try db.exec("""

@@ -74,6 +74,7 @@ public struct SettingsView: View {
             .bottomRule()
 
             // Scrollable Settings Sections
+            ScrollViewReader { scroller in
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 14) {
                     // GENERAL
@@ -156,6 +157,23 @@ public struct SettingsView: View {
                             )
                         )
                     }
+
+                    // GACHA DAILIES
+                    settingsSection(title: "GACHA DAILIES") {
+                        settingSwitchRow(
+                            label: "Track dailies on this Mac",
+                            desc: state.hasMultipleDevices ? "Your PC has its own switch." : "Shows on Today and in reminders.",
+                            isOn: Binding(
+                                get: { state.reminderSettings.enabled },
+                                set: { state.setDailiesEnabled($0) }
+                            )
+                        )
+                        settingsRule
+                        dailiesReminderRows
+                            .disabled(!state.reminderSettings.enabled)
+                            .opacity(state.reminderSettings.enabled ? 1 : 0.6) // disabled controls dim themselves too
+                    }
+                    .id("dailies")
 
                     // APPEARANCE
                     settingsSection(title: "APPEARANCE") {
@@ -446,6 +464,13 @@ public struct SettingsView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 14)
             }
+            .onAppear {
+                state.onReadNotificationAccess?()
+                guard state.settingsScrollToDailies else { return }
+                state.settingsScrollToDailies = false
+                DispatchQueue.main.async { scroller.scrollTo("dailies", anchor: .top) }
+            }
+            }
         }
     }
 
@@ -466,6 +491,103 @@ public struct SettingsView: View {
                 content()
             }
             .card()
+        }
+    }
+
+    // MARK: - Gacha dailies
+
+    private static func eveningText(_ minute: Int?) -> String { minute.map(ResetTime.format) ?? "Off" }
+
+    @ViewBuilder
+    private var dailiesReminderRows: some View {
+        let settings = state.reminderSettings
+        let on = settings.enabled
+
+        reminderRow("Evening reminder", "One notification if any are still left.") {
+            Menu {
+                ForEach(ReminderSettings.evenings, id: \.self) { stored in
+                    let minute = ResetTime.parse(stored)
+                    Button(action: { state.setEveningReminder(minute) }) {
+                        HStack {
+                            Text(Self.eveningText(minute))
+                            if settings.eveningMinute == minute { Image(systemName: "checkmark") }
+                        }
+                    }
+                }
+            } label: {
+                Text(Self.eveningText(settings.eveningMinute))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(ThemeColors.textPrimary)
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .clickableCursor(on)
+            .accessibilityLabel("Evening reminder")
+        }
+        settingsRule
+        reminderRow("Last call", "Again before a reset") {
+            Segmented(
+                options: ReminderSettings.lastCalls.map { ($0, $0 == 0 ? "Off" : "\($0)h") },
+                selection: Binding(get: { settings.lastCallHours }, set: { state.setLastCall($0) }),
+                hPad: 8,
+                radius: 7,
+                fill: Tokens.well,
+                border: ThemeColors.borderSubtle
+            )
+        }
+        settingsRule
+        reminderRow("Remind me on wake", "When the Mac was asleep at reminder time.") {
+            TSSwitch(isOn: Binding(get: { settings.remindLater }, set: { state.setRemindLater($0) }))
+                .accessibilityLabel("Remind me on wake")
+        }
+        settingsRule
+        Button(action: { state.openDailies() }) {
+            HStack(spacing: 10) {
+                rowLabels("Games", state.hasMultipleDevices ? "Reset times, shared with your PC." : "Reset times and what counts as done.")
+                Spacer()
+                (Text(state.dailies.count == 1 ? "1 game" : "\(state.dailies.count) games").foregroundColor(ThemeColors.textDim) + Text(" ›").foregroundColor(ThemeColors.textMuted))
+                    .font(.system(size: 12))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .clickableCursor(on)
+    }
+
+    /// A reminder row. While macOS does not let TimeSink notify, it says so and links to where that is changed.
+    private func reminderRow<Trailing: View>(_ label: String, _ desc: String, @ViewBuilder trailing: () -> Trailing) -> some View {
+        HStack(spacing: 10) {
+            switch state.notificationAccess {
+            case .refused:
+                blockedLabels(label, "Notifications are off. ", "Open System Settings") { DailiesNotifier.openSystemSettings() }
+            case .notAsked where state.dailies.count > 0:
+                blockedLabels(label, "Not allowed to notify yet. ", "Allow…") { state.onReminderWanted?() }
+            default:
+                rowLabels(label, desc)
+            }
+            Spacer()
+            trailing()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .frame(minHeight: 44)
+    }
+
+    private func blockedLabels(_ label: String, _ why: String, _ link: String, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(label)
+                .font(.system(size: 13))
+                .foregroundColor(ThemeColors.textPrimary)
+            Button(action: action) {
+                (Text(why).foregroundColor(ThemeColors.warning) + Text(link).foregroundColor(ThemeColors.accent))
+                    .font(.system(size: 11))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .clickableCursor(state.reminderSettings.enabled)
         }
     }
 

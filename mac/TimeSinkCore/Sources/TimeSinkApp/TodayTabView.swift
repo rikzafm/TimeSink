@@ -39,6 +39,10 @@ public struct TodayTabView: View {
                     if state.showsDeviceSplit { deviceRow(result) }
                     HourlyChartView(state: state, result: result, selectedHour: $selectedHour)
                     if !state.showsDeviceSplit { tiles(result) }
+                    if isLive && state.reminderSettings.enabled {
+                        if state.dailies.count > 0 { DailiesCard(state: state) }
+                        if !state.gamesToSetUp.isEmpty { DailiesSetupCard(state: state, games: state.gamesToSetUp) }
+                    }
                     VStack(spacing: 0) {
                         ForEach(result.rows, id: \.appId) { row in
                             appRow(row, result: result)

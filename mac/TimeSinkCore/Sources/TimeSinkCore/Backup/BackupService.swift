@@ -200,7 +200,7 @@ public final class BackupService: Sendable {
             }
 
             // Read apps from src
-            let srcAppsStmt = try db.prepare("SELECT id, canonical_id, exe_path, package_family, display_name, category, state, added_utc, retired_utc FROM src.apps ORDER BY id;")
+            let srcAppsStmt = try db.prepare("SELECT id, canonical_id, exe_path, package_family, display_name, category, state, added_utc, retired_utc, kind, is_background, updated_utc FROM src.apps ORDER BY id;")
             struct SrcApp {
                 let id: Int64
                 let canonicalId: Int64?
@@ -211,6 +211,9 @@ public final class BackupService: Sendable {
                 let state: String
                 let addedUtc: Int64
                 let retiredUtc: Int64?
+                let kind: Int64?
+                let isBackground: Int64
+                let updatedUtc: Int64
             }
 
             var srcApps: [SrcApp] = []
@@ -224,7 +227,10 @@ public final class BackupService: Sendable {
                     category: srcAppsStmt.columnText(at: 5) ?? "",
                     state: srcAppsStmt.columnText(at: 6) ?? "",
                     addedUtc: srcAppsStmt.columnInt64(at: 7),
-                    retiredUtc: srcAppsStmt.columnIsNull(at: 8) ? nil : srcAppsStmt.columnInt64(at: 8)
+                    retiredUtc: srcAppsStmt.columnIsNull(at: 8) ? nil : srcAppsStmt.columnInt64(at: 8),
+                    kind: srcAppsStmt.columnIsNull(at: 9) ? nil : srcAppsStmt.columnInt64(at: 9),
+                    isBackground: srcAppsStmt.columnInt64(at: 10),
+                    updatedUtc: srcAppsStmt.columnInt64(at: 11)
                 ))
             }
 
@@ -240,9 +246,10 @@ public final class BackupService: Sendable {
                 if try findStmt.step() {
                     dst = findStmt.columnInt64(at: 0)
                 } else {
+                    // With what the user chose for it, so a type set by hand survives. An app that is already here keeps its own.
                     let insStmt = try db.prepare("""
-                        INSERT INTO main.apps (exe_path, package_family, display_name, category, state, added_utc, retired_utc, device_id)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+                        INSERT INTO main.apps (exe_path, package_family, display_name, category, state, added_utc, retired_utc, device_id, kind, is_background, updated_utc)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                     """)
                     try insStmt.bind(text: a.exePath, at: 1)
                     if let pf = a.packageFamily { try insStmt.bind(text: pf, at: 2) } else { try insStmt.bindNull(at: 2) }
@@ -252,6 +259,9 @@ public final class BackupService: Sendable {
                     try insStmt.bind(int64: a.addedUtc, at: 6)
                     if let ret = a.retiredUtc { try insStmt.bind(int64: ret, at: 7) } else { try insStmt.bindNull(at: 7) }
                     try insStmt.bind(text: localDevId, at: 8)
+                    if let k = a.kind { try insStmt.bind(int64: k, at: 9) } else { try insStmt.bindNull(at: 9) }
+                    try insStmt.bind(int64: a.isBackground, at: 10)
+                    try insStmt.bind(int64: a.updatedUtc, at: 11)
                     _ = try insStmt.step()
                     dst = db.lastInsertRowid
                     inserted.append((src: a.id, dst: dst, srcCanonical: a.canonicalId))
@@ -289,6 +299,15 @@ public final class BackupService: Sendable {
 
             try db.exec("INSERT OR IGNORE INTO main.icons (app_id, png, hash) SELECT m.dst_id, i.png, i.hash FROM src.icons i JOIN temp.idmap m ON m.src_id = i.app_id;")
             try db.exec("INSERT OR IGNORE INTO main.ignored_suggestions (exe_path, utc) SELECT exe_path, utc FROM src.ignored_suggestions;")
+            // Dailies: the newer row wins, as in sync, and keeps its own time. "WHERE true" lets SQLite parse the upsert after a SELECT.
+            try db.exec("""
+                INSERT INTO main.app_dailies (app_id, enabled, reset_minute, done_rule, updated_utc)
+                SELECT m.dst_id, d.enabled, d.reset_minute, d.done_rule, d.updated_utc
+                FROM src.app_dailies d JOIN temp.idmap m ON m.src_id = d.app_id WHERE true
+                ON CONFLICT(app_id) DO UPDATE SET enabled = excluded.enabled, reset_minute = excluded.reset_minute,
+                    done_rule = excluded.done_rule, updated_utc = excluded.updated_utc
+                WHERE excluded.updated_utc > app_dailies.updated_utc;
+            """)
         }
 
         let store = SQLiteSessionStore(db: db)

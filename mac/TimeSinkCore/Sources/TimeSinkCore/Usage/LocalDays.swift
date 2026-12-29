@@ -14,6 +14,28 @@ public enum LocalDays {
         return String(format: "%04d-%02d-%02d", comps.year ?? 1970, comps.month ?? 1, comps.day ?? 1)
     }
 
+    /// The local calendar date as days since 1970-01-01, for stepping from one date to the next.
+    public static func dayNumber(of utcSeconds: Int64, timeZone: TimeZone) -> Int64 {
+        let local = utcSeconds + offset(at: utcSeconds, timeZone)
+        return Int64((Double(local) / 86400).rounded(.down))
+    }
+
+    /// UTC unix seconds of a local wall-clock time on a date (a skipped time moves forward by whole hours to the first valid
+    /// one; a time that happens twice is its first pass). The same rule as `LocalDays.AtTime` on Windows.
+    public static func atTime(dayNumber: Int64, minute: Int, timeZone: TimeZone) -> Int64 {
+        var local = dayNumber * 86400 + Int64(minute) * 60
+        while true {
+            // The offsets in force around that time: two when the clocks change nearby. The first pass has the larger one.
+            let offsets = [offset(at: local - 86400, timeZone), offset(at: local + 86400, timeZone)].sorted(by: >)
+            for o in offsets where offset(at: local - o, timeZone) == o { return local - o }
+            local += 3600
+        }
+    }
+
+    private static func offset(at utcSeconds: Int64, _ timeZone: TimeZone) -> Int64 {
+        Int64(timeZone.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(utcSeconds))))
+    }
+
     /// UTC unix seconds of local midnight for the given date components.
     public static func startOf(year: Int, month: Int, day: Int, timeZone: TimeZone) -> Int64 {
         var calendar = Calendar(identifier: .gregorian)

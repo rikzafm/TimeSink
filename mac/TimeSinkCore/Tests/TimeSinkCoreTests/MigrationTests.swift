@@ -10,7 +10,7 @@ final class MigrationTests: XCTestCase {
         XCTAssertEqual(try db.scalarInt("SELECT COUNT(*) FROM pragma_table_info('apps') WHERE name = 'updated_utc';"), 0)
 
         try Migrator.apply(to: db)
-        XCTAssertEqual(db.userVersion, 5)
+        XCTAssertEqual(db.userVersion, 6)
         XCTAssertEqual(try db.scalarInt("SELECT COUNT(*) FROM pragma_table_info('apps') WHERE name = 'updated_utc';"), 1)
     }
 
@@ -19,7 +19,7 @@ final class MigrationTests: XCTestCase {
         XCTAssertEqual(db.userVersion, 0)
 
         try Migrator.apply(to: db)
-        XCTAssertEqual(db.userVersion, 5)
+        XCTAssertEqual(db.userVersion, 6)
 
         // Verify tables exist
         let tablesStmt = try db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name;")
@@ -38,6 +38,7 @@ final class MigrationTests: XCTestCase {
         XCTAssertTrue(tables.contains("icons"))
         XCTAssertTrue(tables.contains("goals"))
         XCTAssertTrue(tables.contains("ignored_suggestions"))
+        XCTAssertTrue(tables.contains("app_dailies"))
 
         // Verify apps columns
         let appsColsStmt = try db.prepare("SELECT name FROM pragma_table_info('apps');")
@@ -104,7 +105,7 @@ final class MigrationTests: XCTestCase {
                 return
             }
             XCTAssertEqual(cur, 99)
-            XCTAssertEqual(latest, 5)
+            XCTAssertEqual(latest, 6)
         }
     }
 }

@@ -10,6 +10,9 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
     private var keyEventMonitor: Any?
     private var currentIconId: String
     private weak var appState: AppState?
+    private var isClosing = false
+    private var isClosingOnPurpose = false
+    private var opensDailiesWhenClosed = false
 
     public init(popover: NSPopover, appState: AppState? = nil, initialIconId: String = IconCatalogue.defaultId) {
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -25,6 +28,17 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
             button.image = Self.iconImage(for: initialIconId)
             button.imagePosition = .imageOnly
         }
+        setTooltip(nil)
+    }
+
+    /// "TimeSink", and below it what the dailies are at.
+    public func setTooltip(_ dailies: String?) {
+        let text = Self.tooltip(dailies)
+        if statusItem.button?.toolTip != text { statusItem.button?.toolTip = text }
+    }
+
+    public static func tooltip(_ dailies: String?) -> String {
+        dailies.map { "TimeSink\n\($0)" } ?? "TimeSink"
     }
 
     /// The icon image for the menu bar.
@@ -68,7 +82,13 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
         appState?.resetToToday()
         appState?.startLiveUpdates()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        // No text field takes the keyboard by itself (the setup card has one per game), or the shortcuts would type into it.
+        DispatchQueue.main.async { [weak self] in
+            self?.popover.contentViewController?.view.window?.makeFirstResponder(nil)
+        }
         eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            // A click on our own notification switches the open popover to Dailies.
+            if Self.isMouseOverNotification() { return }
             self?.closePopover()
         }
         keyEventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -79,9 +99,43 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
         }
     }
 
+    /// Opens the popover on the Dailies screen, or switches an open one to it. Never closes it.
+    public func showDailies() {
+        if isClosing {
+            opensDailiesWhenClosed = true
+            return
+        }
+        if !popover.isShown { showPopover() }
+        appState?.openDailies()
+        NSApp.activate()
+        popover.contentViewController?.view.window?.makeKey()
+    }
+
+    /// Whether a notification banner, or Notification Center, is under the mouse. Reads window owners only, which needs no permission.
+    private static func isMouseOverNotification() -> Bool {
+        guard let at = CGEvent(source: nil)?.location,
+              let center = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.notificationcenterui").first,
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return false }
+        return windows.contains { w in
+            guard w[kCGWindowOwnerPID as String] as? pid_t == center.processIdentifier, (w[kCGWindowLayer as String] as? Int ?? 0) > 0,
+                  let bounds = w[kCGWindowBounds as String] as? NSDictionary, let frame = CGRect(dictionaryRepresentation: bounds) else { return false }
+            return frame.contains(at)
+        }
+    }
+
+    public func popoverShouldClose(_ popover: NSPopover) -> Bool {
+        isClosingOnPurpose || !Self.isMouseOverNotification()
+    }
+
+    public func popoverWillClose(_ notification: Notification) {
+        isClosing = true
+    }
+
     public func closePopover() {
         appState?.stopLiveUpdates()
+        isClosingOnPurpose = true
         popover.performClose(nil)
+        isClosingOnPurpose = false
         if let monitor = eventMonitor {
             NSEvent.removeMonitor(monitor)
             eventMonitor = nil
@@ -97,7 +151,14 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
     }
 
     public func popoverDidClose(_ notification: Notification) {
+        isClosing = false
         appState?.stopLiveUpdates()
+        defer {
+            if opensDailiesWhenClosed {
+                opensDailiesWhenClosed = false
+                showDailies()
+            }
+        }
         if let monitor = eventMonitor {
             NSEvent.removeMonitor(monitor)
             eventMonitor = nil

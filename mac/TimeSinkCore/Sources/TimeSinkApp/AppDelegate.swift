@@ -15,9 +15,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     public private(set) var syncHost: SyncHost!
     private var appState: AppState!
     private var timer: Timer?
+    private var notifier: DailiesNotifier!
+    private var reminders: DailyReminders!
+    private var reminderGate = ReminderGate()
+    private var reminderTimer: Timer?
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        notifier = DailiesNotifier()
 
         let dbPath = Self.databasePath()
         do {
@@ -107,6 +112,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                     self?.tick()
                 }
             }
+            startReminders(database)
             tick()
         } catch {
             NSLog("Failed to initialize TimeSink: \(error)")
@@ -115,6 +121,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
     public func applicationWillTerminate(_ notification: Notification) {
         timer?.invalidate()
+        reminderTimer?.invalidate()
         syncHost?.stop()
         try? engine.onShutdown(Date())
     }
@@ -126,6 +133,57 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         try? engine.onTick(now)
         appState?.checkAutoBackup()
         appState?.refresh()
+    }
+
+    // MARK: - Dailies reminders
+
+    private func startReminders(_ database: SQLiteDatabase) {
+        reminders = DailyReminders(db: database, zone: .current) { Formatters.clock12($0) }
+
+        notifier.onAccessChanged = { [weak self] access in self?.appState.notificationAccess = access }
+        notifier.onClicked = { [weak self] in self?.statusBarController.showDailies() }
+        notifier.readAccess()
+        appState.onReadNotificationAccess = { [weak self] in self?.notifier.readAccess() }
+        appState.onReminderWanted = { [weak self] in self?.notifier.ask() }
+        appState.onDailiesChanged = { [weak self] in self?.updateTooltip() }
+        updateTooltip()
+
+        powerHub.hub.onSuspend.append { [weak self] _ in
+            Task { @MainActor [weak self] in self?.reminderGate.slept() }
+        }
+        powerHub.hub.onResume.append { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.syncHost?.syncNow()
+                self?.waitForSyncThenRemind()
+            }
+        }
+        reminderTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.remind() }
+        }
+        // Starting is like waking: a reminder may have been missed, and sync is only now reading the other device's file.
+        waitForSyncThenRemind()
+    }
+
+    private func waitForSyncThenRemind() {
+        let grace = reminderGate.woke(now: Date(), syncs: appState.syncEnabled)
+        DispatchQueue.main.asyncAfter(deadline: .now() + grace + 0.5) { [weak self] in self?.remind() }
+    }
+
+    private func remind() {
+        let now = Date()
+        // A check marks what it returns as sent, so none runs while macOS would not show it.
+        guard reminderGate.isOpen(now: now, displayOn: CGDisplayIsAsleep(CGMainDisplayID()) == 0, syncs: appState.syncEnabled),
+              notifier.access == .allowed else { return }
+        do {
+            if let notice = try reminders.check(now: now).notice { notifier.show(notice) }
+        } catch {
+            NSLog("Dailies reminder check failed: \(error)")
+        }
+    }
+
+    private func updateTooltip() {
+        let shown = appState.reminderSettings.enabled && appState.dailies.count > 0
+        statusBarController.setTooltip(shown ? reminders.status(appState.dailies) : nil)
     }
 
     private func updateDockIcon(_ iconId: String) {

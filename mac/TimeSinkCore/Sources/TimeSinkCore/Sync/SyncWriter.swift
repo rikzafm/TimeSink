@@ -57,11 +57,12 @@ public enum SyncWriter {
         let hashBytes = SHA256.hash(data: snapData)
         let hashHex = hashBytes.map { String(format: "%02x", $0) }.joined()
 
-        // 3. Create manifest.json (schemaVersion 5, encrypted flag)
+        // 3. Create manifest.json. The snapshot has its own schema version: a database migration must not raise it, or a device
+        // without that migration refuses the file.
         let isoFormatter = ISO8601DateFormatter()
         let manifest = SyncManifest(
             format: 1,
-            schemaVersion: 5,
+            schemaVersion: SyncManifest.currentSchemaVersion,
             appVersion: appVersion,
             deviceId: localDeviceId,
             deviceName: localDeviceName,
@@ -161,7 +162,7 @@ public enum SyncWriter {
 
         let schemaSql = """
             PRAGMA journal_mode = DELETE;
-            PRAGMA user_version = 5;
+            PRAGMA user_version = \(SyncManifest.currentSchemaVersion);
 
             CREATE TABLE apps (
                 id             INTEGER PRIMARY KEY,
@@ -209,6 +210,16 @@ public enum SyncWriter {
                 target_device_id TEXT NOT NULL,
                 target_exe_path TEXT NOT NULL DEFAULT '',
                 target_bundle_id TEXT NOT NULL DEFAULT ''
+            );
+
+            CREATE TABLE app_dailies (
+                device_id    TEXT NOT NULL,
+                exe_path     TEXT NOT NULL DEFAULT '',
+                bundle_id    TEXT NOT NULL DEFAULT '',
+                enabled      INTEGER NOT NULL,
+                reset_minute INTEGER NULL,
+                done_rule    TEXT NOT NULL,
+                updated_utc  INTEGER NOT NULL
             );
             """
 
@@ -281,6 +292,11 @@ public enum SyncWriter {
             JOIN main.apps c ON c.id = a.canonical_id
             WHERE (a.device_id = '\(escapedDev)' OR c.device_id = '\(escapedDev)')
               AND a.device_id != c.device_id;
+
+            INSERT INTO snap.app_dailies (device_id, exe_path, bundle_id, enabled, reset_minute, done_rule, updated_utc)
+            SELECT a.device_id, a.exe_path, COALESCE(a.bundle_id, ''), d.enabled, d.reset_minute, d.done_rule, d.updated_utc
+            FROM main.app_dailies d
+            JOIN main.apps a ON a.id = d.app_id;
             """)
 
         let selectCmd = try sourceDb.prepare("SELECT id, exe_path, display_name FROM snap.apps WHERE kind IS NULL;")

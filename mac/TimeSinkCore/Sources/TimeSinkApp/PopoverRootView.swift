@@ -24,6 +24,8 @@ public struct PopoverRootView: View {
                     }
                 } else if state.selectedAppDetailId != nil {
                     AppDetailView(state: state)
+                } else if state.showingDailies {
+                    DailiesView(state: state)
                 } else {
                     HeaderView(state: state)
                     TabBarView(state: state)

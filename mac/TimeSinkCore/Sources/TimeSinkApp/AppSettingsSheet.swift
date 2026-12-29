@@ -45,6 +45,9 @@ public struct AppSettingsSheet: View {
                     VStack(alignment: .leading, spacing: 14) {
                         hero
                         settingsCard
+                        if kind == .gacha {
+                            DailySettingsSection(state: state, appId: currentAppId).id(currentAppId)
+                        }
                         mergedSection
                         aboutSection
                     }

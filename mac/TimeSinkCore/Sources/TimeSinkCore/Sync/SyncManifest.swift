@@ -3,6 +3,9 @@ import Foundation
 public struct SyncManifest: Codable, Sendable, Equatable {
     public static let entryName = "manifest.json"
     public static let dbEntryName = "snapshot.db"
+    /// The schema version written into a snapshot. It is the snapshot's own and does not follow the database migrations:
+    /// raise it only for a change an older reader cannot ignore. Optional tables do not need it.
+    public static let currentSchemaVersion: Int32 = 5
 
     public let format: Int
     public let schemaVersion: Int32
@@ -30,7 +33,7 @@ public struct SyncManifest: Codable, Sendable, Equatable {
 
     public init(
         format: Int = 1,
-        schemaVersion: Int32 = 5,
+        schemaVersion: Int32 = SyncManifest.currentSchemaVersion,
         appVersion: String = "1.0.0",
         deviceId: String,
         deviceName: String,

@@ -25,7 +25,8 @@ public final class Migrator {
         M002_BackgroundApps(),
         M003_AppKind(),
         M004_Devices(),
-        M005_AppUpdatedUtc()
+        M005_AppUpdatedUtc(),
+        M006_AppDailies()
     ]
 
     public static var latestVersion: Int32 {
