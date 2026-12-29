@@ -223,7 +223,9 @@ The portable copy still keeps its data in `%LocalAppData%\TimeSink`.
    ```bash
    ./mac/build-app.sh --install
    ```
-   This compiles `TimeSinkApp` in release mode, packages it into `artifacts/mac/TimeSink.app`, ad-hoc code-signs it, and installs it to `/Applications/TimeSink.app`.
+   This compiles `TimeSinkApp` in release mode, packages it into `artifacts/mac/TimeSink.app`, signs it, and installs it to `/Applications/TimeSink.app`.
+
+   Without a certificate it is signed ad-hoc, and macOS then asks for the Keychain again after every update, because each build looks like a new app. To avoid that, put the name or SHA-1 of a code-signing certificate of yours in `mac/.signing-identity` (not tracked by git) or in `TIMESINK_SIGN_IDENTITY`. `security find-identity -v -p codesigning` lists them; the SHA-1 is the better choice, because the name can hold your e-mail address. A build signed this way carries that name, so do not hand it out.
 2. TimeSink runs as a native menu bar accessory (`LSUIElement`): no dock icon or terminal window needed.
 3. Settings includes **Open at login** to run quietly in the menu bar on system startup.
 

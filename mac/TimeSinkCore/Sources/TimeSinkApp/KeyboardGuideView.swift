@@ -64,6 +64,11 @@ public struct KeyboardGuideView: View {
                         badges: [["⌘", ","]]
                     )
                     shortcutCard(
+                        action: "Search settings",
+                        desc: "Jump to the search box in Settings",
+                        badges: [["⌘", "F"]]
+                    )
+                    shortcutCard(
                         action: "Shortcuts guide",
                         desc: "Open this guide from anywhere",
                         badges: [["?"]]

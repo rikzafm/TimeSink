@@ -20,6 +20,7 @@ public sealed partial class SettingsView
     /// <summary>Brings a section's heading to the top of the page.</summary>
     public void ScrollToSection(string section) => Dispatcher.BeginInvoke(() =>
     {
+        _search.Text = "";
         if (!_sections.TryGetValue(section, out var target) || _scroll.Content is not UIElement page) return;
         _scroll.UpdateLayout();
         _scroll.ScrollToVerticalOffset(target.TranslatePoint(new Point(0, 0), page).Y);

@@ -32,6 +32,36 @@ for arg in "$@"; do
     esac
 done
 
+# Signing identity: TIMESINK_SIGN_IDENTITY, else the first line of mac/.signing-identity (not in git), else ad-hoc.
+# With a certificate macOS sees every build as the same app, so an update keeps its Keychain access. Never print the
+# identity or codesign's own messages about it: they hold a name and an address.
+SIGN_IDENTITY="$(printf '%s' "${TIMESINK_SIGN_IDENTITY:-}" | tr -d '\r')"
+SIGN_SOURCE="the identity in TIMESINK_SIGN_IDENTITY"
+if [ -z "$SIGN_IDENTITY" ] && [ -f "$REPO_ROOT/mac/.signing-identity" ]; then
+    SIGN_IDENTITY="$(head -n 1 "$REPO_ROOT/mac/.signing-identity" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+    SIGN_SOURCE="the identity in mac/.signing-identity"
+fi
+if [ -z "$SIGN_IDENTITY" ] || [ "$SIGN_IDENTITY" = "-" ]; then
+    SIGN_IDENTITY="-"
+    SIGN_SOURCE="no identity (ad-hoc)"
+fi
+
+sign() {
+    local output
+    if output="$(codesign --force --timestamp=none --sign "$SIGN_IDENTITY" "$1" 2>&1)"; then
+        return
+    fi
+    echo "ERROR: could not sign $(basename "$1") with $SIGN_SOURCE." >&2
+    case "$output" in
+        *"no identity found"*) echo "The keychain has no such certificate with its private key. Check it with: security find-identity -v -p codesigning" >&2 ;;
+        *"ambiguous"*) echo "More than one certificate matches. Use the certificate's SHA-1 instead of its name." >&2 ;;
+        *"errSecInternalComponent"* | *"User interaction is not allowed"*) echo "macOS did not give access to the private key. Unlock the login keychain, or allow codesign to use the key, and build again." >&2 ;;
+        *) echo "codesign refused it. Run codesign by hand on the bundle to see why; its message can name the certificate." >&2 ;;
+    esac
+    echo "The bundle in artifacts/mac is not usable. Nothing was installed." >&2
+    exit 1
+}
+
 echo "==> Building TimeSink ($CONFIG) with SwiftPM..."
 cd "$MAC_DIR"
 swift build -c "$CONFIG"
@@ -132,12 +162,14 @@ EOF
 echo "==> Configuring library runpaths..."
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP_DIR/Contents/MacOS/TimeSinkApp" 2>/dev/null || true
 
-# 7. Ad-hoc codesign
-echo "==> Signing app bundle (ad-hoc)..."
+# 7. Codesign: the framework first, then the app around it. No hardened runtime and no entitlements.
+echo "==> Signing app bundle with $SIGN_SOURCE..."
 if [ -d "$APP_DIR/Contents/Frameworks/SQLCipher.framework" ]; then
-    codesign --force --timestamp=none --sign - "$APP_DIR/Contents/Frameworks/SQLCipher.framework"
+    sign "$APP_DIR/Contents/Frameworks/SQLCipher.framework"
 fi
-codesign --force --timestamp=none --sign - "$APP_DIR"
+sign "$APP_DIR"
+codesign --verify --deep --strict "$APP_DIR"
+echo "==> Signature verified"
 
 echo "==> App bundle ready: $APP_DIR"
 

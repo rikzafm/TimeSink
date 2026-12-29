@@ -99,6 +99,7 @@ public sealed partial class SettingsView
         stack.Children.Add(ShortcutRow("Add app", "Open the Add App overlay", ["Ctrl", "N"]));
         stack.Children.Add(ShortcutRow("Games filter", "Toggle Games-only view", ["Ctrl", "G"]));
         stack.Children.Add(ShortcutRow("Settings", "Toggle the Settings screen", ["Ctrl", ","]));
+        stack.Children.Add(ShortcutRow("Search settings", "Jump to the search box in Settings", ["Ctrl", "F"]));
         stack.Children.Add(ShortcutRow("Shortcuts guide", "Open this guide from anywhere", ["?"]));
 
         scroll.Content = stack;

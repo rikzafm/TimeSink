@@ -87,7 +87,7 @@ public static class FuzzySearch
     }
 
     /// <summary>Damerau-Levenshtein distance (adjacent swaps count as one edit).</summary>
-    private static int Distance(string a, string b)
+    internal static int Distance(string a, string b)
     {
         var d = new int[a.Length + 1, b.Length + 1];
         for (var i = 0; i <= a.Length; i++) d[i, 0] = i;
@@ -103,7 +103,7 @@ public static class FuzzySearch
     }
 
     /// <summary>Lower-case with diacritics removed and punctuation turned into spaces.</summary>
-    private static string Fold(string s)
+    internal static string Fold(string s)
     {
         var sb = new StringBuilder(s.Length);
         foreach (var ch in s.Normalize(NormalizationForm.FormD))

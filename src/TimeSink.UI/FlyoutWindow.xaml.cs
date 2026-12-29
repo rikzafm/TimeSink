@@ -667,6 +667,14 @@ public partial class FlyoutWindow : Window
             return;
         }
 
+        // Search Settings: Ctrl+F, while Settings is open
+        if (ctrl && !alt && !shift && e.Key == Key.F && Overlay.Content is SettingsView open)
+        {
+            e.Handled = true;
+            open.FocusSearch();
+            return;
+        }
+
         // 4. Add App: Ctrl+N
         if (ctrl && !alt && !shift && e.Key == Key.N)
         {
@@ -760,8 +768,7 @@ public partial class FlyoutWindow : Window
             }
             else
             {
-                Keyboard.ClearFocus();
-                Focus();
+                LeaveTextField();
             }
             return;
         }
@@ -774,13 +781,20 @@ public partial class FlyoutWindow : Window
             }
             else
             {
-                Keyboard.ClearFocus();
-                Focus();
+                LeaveTextField();
             }
             return;
         }
 
         HandleGoBack();
+    }
+
+    /// <summary>Takes the focus out of a text field for good: the window would otherwise give it back to the element it remembers, and Esc would never get further.</summary>
+    private void LeaveTextField()
+    {
+        FocusManager.SetFocusedElement(this, null);
+        Keyboard.ClearFocus();
+        Focus();
     }
 
     private static bool IsTextInputElement(IInputElement? element) =>
@@ -790,7 +804,7 @@ public partial class FlyoutWindow : Window
     {
         if (Overlay.Content is SettingsView settings)
         {
-            if (settings.TryCloseSubView()) return;
+            if (settings.TryCloseSubView() || settings.TryClearSearch()) return;
             CloseSettings();
             return;
         }

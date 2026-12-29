@@ -433,6 +433,49 @@ public struct TSSwitch: View {
     }
 }
 
+/// The search box of a full screen: a magnifier, the text, and a clear button where the screen wants one.
+struct SearchField: View {
+    let placeholder: String
+    @Binding var text: String
+    var focus: FocusState<Bool>.Binding? = nil
+    var selection: Binding<TextSelection?>? = nil
+    var clears = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            IconView(.search, size: 18, weight: 1.5, color: ThemeColors.textDim)
+            field
+                .textFieldStyle(.plain)
+                .font(.system(size: 13))
+                .foregroundColor(ThemeColors.textPrimary)
+            if clears && !text.isEmpty {
+                Button(action: { text = "" }) {
+                    IconView(.close, size: 10, weight: 1.6, color: ThemeColors.textMuted)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .clickableCursor()
+                .help("Clear search")
+                .accessibilityLabel("Clear search")
+                .padding(.trailing, -6)
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 40)
+        .card(border: Tokens.fieldBorder, radius: 12)
+    }
+
+    @ViewBuilder
+    private var field: some View {
+        if let focus {
+            TextField(placeholder, text: $text, selection: selection ?? .constant(nil)).focused(focus)
+        } else {
+            TextField(placeholder, text: $text)
+        }
+    }
+}
+
 @MainActor
 private enum AppTileImageCache {
     static let cache = NSCache<NSData, NSImage>()

@@ -64,7 +64,14 @@ public final class AppState: ObservableObject {
     @Published public var todayExpandedAppId: Int64?
     @Published public var todayEditingAppId: Int64?
     @Published public var showingAddApp: Bool = false
-    @Published public var showingSettings: Bool = false
+    @Published public var showingSettings: Bool = false {
+        didSet { if showingSettings != oldValue { resetSettingsSearch() } }
+    }
+    /// The search box of the Settings page. Empty each time Settings is opened.
+    @Published public var settingsQuery: String = ""
+    @Published public var settingsSearchFocused: Bool = false
+    /// Counts Cmd+F, so a second one selects the text again.
+    @Published public var settingsSearchRequests: Int = 0
     @Published public var showingDevicesSync: Bool = false
     @Published public var showingKeyboardGuide: Bool = false
     @Published public var addAppInitialTab: AddAppTab = .running
@@ -1146,6 +1153,18 @@ extension AppState {
             return
         }
 
+        // The Settings search box: clear the text, then leave the field, then close (decision 198).
+        if showsSettingsPage {
+            if !settingsQuery.isEmpty {
+                settingsQuery = ""
+                return
+            }
+            if settingsSearchFocused {
+                settingsSearchFocused = false
+                return
+            }
+        }
+
         // 1. Text field focus (AppKit)
         if checkAndHandleTextFieldEscape() {
             return
@@ -1302,6 +1321,23 @@ extension AppState {
             showingSettings = true
             showingKeyboardGuide = true
         }
+    }
+
+    /// The Settings page itself is on top, not one of its sub-screens or sheets.
+    public var showsSettingsPage: Bool {
+        showingSettings && !showingDevicesSync && !showingAppIconPicker && !showingKeyboardGuide && !showingRestoreSheet &&
+        !showingExportSheet && !showingDeleteAllSheet && !showingRenameMacSheet && todayEditingAppId == nil
+    }
+
+    /// Cmd+F.
+    public func searchSettings() {
+        guard showsSettingsPage else { return }
+        settingsSearchRequests += 1
+    }
+
+    func resetSettingsSearch() {
+        settingsQuery = ""
+        settingsSearchFocused = false
     }
 
     public func toggleSettings() {

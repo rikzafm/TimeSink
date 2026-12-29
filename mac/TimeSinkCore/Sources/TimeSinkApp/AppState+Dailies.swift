@@ -136,6 +136,7 @@ extension AppState {
     /// Settings, scrolled to Gacha dailies. Back returns to the Dailies screen.
     public func openReminderSettings() {
         showingDevicesSync = false
+        resetSettingsSearch()
         settingsScrollToDailies = true
         showingSettings = true
     }

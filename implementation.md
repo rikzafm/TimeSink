@@ -279,7 +279,7 @@ Default theme `pulse-dark`. Tokens (hex): `surface #11140f`, `surfaceAlt #181d13
 * Adding an app: insert into `apps` (display name = file description or file name), extract the icon, send `reloadApps`. **Time counts from the moment of adding.**
 * Optional suggestions (if `tracking.suggestApps`): running untracked apps ranked by how long they have been running today; "Not this one" inserts into `ignored_suggestions`.
 
-**Settings** (`SettingsView`, board `PulseSettings`) — **one grouped scrolling page** (no search, no quick tiles, no drill-down)
+**Settings** (`SettingsView`, board `PulseSettings`) — **one grouped scrolling page** (no quick tiles, no drill-down) with a **search box** under the title (decision 216): typing hides the rows and sections that do not match, in place
 * Sections and rows (label · description · kind), rendered declaratively from a settings catalogue (id, label, description, kind = `switch | segmented | button | info`, current value):
   * **General:** Start with Windows (switch); Week starts on (Mon/Sun/Sat).
   * **Tracking:** Pause while the PC sleeps; Keep counting when locked; Ignore short sessions (5s/15s/30s); Suggest apps I use.

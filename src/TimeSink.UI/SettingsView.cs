@@ -28,6 +28,7 @@ public sealed partial class SettingsView : Grid
     private readonly Action? _close;
     private readonly Action? _openDailies;
     private readonly Dictionary<string, FrameworkElement> _sections = new();
+    private readonly Dictionary<string, Border> _rows = new();
     private readonly Dictionary<string, (Border Row, TextBlock? Description)> _dailiesRows = new();
     private readonly Dictionary<string, TextBlock> _info = new();
     private readonly Dictionary<string, TextBlock> _values = new();
@@ -58,9 +59,11 @@ public sealed partial class SettingsView : Grid
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Header (44px)
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Content
 
-        var header = BuildHeader();
-        Grid.SetRow(header, 0);
-        Children.Add(header);
+        var top = new StackPanel(); // the search stays put while the page scrolls
+        top.Children.Add(BuildHeader());
+        top.Children.Add(BuildSearch());
+        Grid.SetRow(top, 0);
+        Children.Add(top);
 
         _scroll.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
         _scroll.Focusable = false;
@@ -75,6 +78,7 @@ public sealed partial class SettingsView : Grid
             content.Children.Add(built);
         }
 
+        content.Children.Add(_noMatch);
         _scroll.Content = content;
         Grid.SetRow(_scroll, 1);
         Children.Add(_scroll);
@@ -82,7 +86,7 @@ public sealed partial class SettingsView : Grid
         RefreshInfo();
         RefreshLastBackup();
         Loaded += (_, _) => { RefreshInfo(); RefreshDailies(); _timer.Start(); Focus(); };
-        Unloaded += (_, _) => _timer.Stop();
+        Unloaded += (_, _) => { _timer.Stop(); _search.Text = ""; };
         _timer.Tick += (_, _) => RefreshInfo();
 
         Focusable = true;
@@ -254,6 +258,7 @@ public sealed partial class SettingsView : Grid
         grid.Children.Add(control);
 
         rowBorder.Child = grid;
+        _rows[row.Id] = rowBorder;
         if (row.Section == SettingsCatalogue.Dailies) _dailiesRows[row.Id] = (rowBorder, textPanel.Children.OfType<TextBlock>().ElementAtOrDefault(1));
         return rowBorder;
     }

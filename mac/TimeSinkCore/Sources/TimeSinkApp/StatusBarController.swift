@@ -221,6 +221,12 @@ public final class StatusBarController: NSObject, NSPopoverDelegate {
             return true
         }
 
+        // Search settings: Cmd+F, only while the Settings page shows
+        if isCmd && !isOption && !isShift && !isCtrl && (event.charactersIgnoringModifiers == "f" || event.keyCode == 3) && state.showsSettingsPage {
+            state.searchSettings()
+            return true
+        }
+
         // 6. Date navigation: Option+Left / Option+Right or Cmd+[ / Cmd+]
         if (isOption && !isCmd && !isShift && !isCtrl) || (isCmd && !isOption && !isShift && !isCtrl) {
             let isLeft = event.keyCode == 123 || (isCmd && event.keyCode == 33 /* [ */)

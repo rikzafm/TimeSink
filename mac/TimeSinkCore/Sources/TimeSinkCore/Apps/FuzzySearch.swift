@@ -134,7 +134,7 @@ public enum FuzzySearch {
     }
 
     /// Damerau-Levenshtein distance (adjacent swaps count as one edit).
-    private static func distance(_ aStr: String, _ bStr: String) -> Int {
+    static func distance(_ aStr: String, _ bStr: String) -> Int {
         let a = Array(aStr)
         let b = Array(bStr)
         let n = a.count

@@ -14,3 +14,4 @@ ui/
 .build/
 .swiftpm/
 .agents/
+mac/.signing-identity

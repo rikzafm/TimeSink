@@ -233,16 +233,7 @@ public struct AddAppView: View {
     }
 
     private func searchField(_ placeholder: String) -> some View {
-        HStack(spacing: 10) {
-            IconView(.search, size: 18, weight: 1.5, color: ThemeColors.textDim)
-            TextField(placeholder, text: $searchQuery)
-                .textFieldStyle(.plain)
-                .font(.system(size: 13))
-                .foregroundColor(ThemeColors.textPrimary)
-        }
-        .padding(.horizontal, 14)
-        .frame(height: 40)
-        .card(border: Tokens.fieldBorder, radius: 12)
+        SearchField(placeholder: placeholder, text: $searchQuery)
     }
 
     // MARK: - Running
