@@ -20,8 +20,10 @@ public struct DailyCheck: Sendable, Equatable {
 /// Decides which dailies notification is due: the Evening reminder or the Last call. Pure logic over the database and a supplied
 /// "now"; the app only shows what `check` returns. What was already shown is remembered in `dailies.sent`, so a restart repeats nothing.
 /// - Evening: the latest evening time at or before now, for the Dailies left that were already in their current Game day at that
-///   time. A missed one therefore expires game by game as each resets.
+///   time. A missed one therefore expires game by game as each resets. A game set up or changed after that time waits for the
+///   next evening: the user was just looking at it.
 /// - Last call: a Daily left within the chosen hours of its reset, once per game per Game day.
+/// - Never opened: a game without a single Session on any device gets no reminder of either kind until it has been opened once.
 /// - Late: more than `lateSeconds` past its time. With `dailies.remindLater` off it is marked sent and not shown.
 /// - One check shows one notification at most. When both are due the last call wins, unless the evening one lists other games
 ///   too; then one evening notification covers all of them. Both are marked sent.
@@ -55,12 +57,13 @@ public final class DailyReminders {
         let sent = Set(stored.split(separator: "|").map(String.init))
         var keep: Set<String> = []
 
+        let left = dailies.left.filter(\.everOpened)
         var evening: [Daily] = []
         if let minute = settings.eveningMinute {
             let at = latestEvening(minute, now: now)
             let token = "E:\(at)"
             if !sent.contains(token) {
-                evening = dailies.left.filter { $0.gameDayStartUtc <= at }
+                evening = left.filter { $0.gameDayStartUtc <= at && $0.changedUtc <= at }
                 if !evening.isEmpty { keep.insert(token) }
                 if now - at > Self.lateSeconds && !settings.remindLater { evening = [] }
             }
@@ -75,7 +78,7 @@ public final class DailyReminders {
         }
         var last: [Daily] = []
         if settings.lastCallHours > 0 {
-            for d in dailies.left {
+            for d in left {
                 let at = d.nextResetUtc - Int64(settings.lastCallHours) * 3600
                 guard now >= at, keep.insert("L:\(d.appId):\(d.nextResetUtc)").inserted else { continue }
                 if now - at <= Self.lateSeconds || settings.remindLater { last.append(d) }
@@ -147,10 +150,11 @@ public final class DailyReminders {
     // MARK: - The next one, for the Dailies screen
 
     /// When the next reminder would come if nothing more were played: a game done now is left again after its reset. Nil when
-    /// reminders or dailies are off, or without Dailies.
+    /// reminders or dailies are off, without Dailies, and when no game has been opened yet.
     public static func next(_ dailies: DailiesResult, settings: ReminderSettings, now: Date, zone: TimeZone) -> Int64? {
         guard settings.enabled else { return nil }
         let nowUtc = Int64(now.timeIntervalSince1970.rounded(.down))
+        let left = dailies.left.filter(\.everOpened), all = left + dailies.done
         var offers: [Int64] = []
 
         if let minute = settings.eveningMinute {
@@ -158,7 +162,7 @@ public final class DailyReminders {
             // The first evening with a Daily left: one left now until its reset, or any that has reset by then.
             for i in 0...2 {
                 let at = LocalDays.atTime(dayNumber: today + Int64(i), minute: minute, timeZone: zone)
-                if at > nowUtc, dailies.left.contains(where: { at < $0.nextResetUtc }) || dailies.all.contains(where: { at >= $0.nextResetUtc }) {
+                if at > nowUtc, left.contains(where: { at < $0.nextResetUtc }) || all.contains(where: { at >= $0.nextResetUtc }) {
                     offers.append(at)
                     break
                 }
@@ -166,7 +170,7 @@ public final class DailyReminders {
         }
         if settings.lastCallHours > 0 {
             let before = Int64(settings.lastCallHours) * 3600
-            for d in dailies.all {
+            for d in all {
                 let call = d.nextResetUtc - before
                 offers.append(!d.done && call > nowUtc ? call : ResetTime.next(d.resetMinute, nowUtc: d.nextResetUtc, zone: zone) - before)
             }

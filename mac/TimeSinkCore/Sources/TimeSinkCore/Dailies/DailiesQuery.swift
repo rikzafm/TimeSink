@@ -19,21 +19,35 @@ public enum DailiesQuery {
     ) throws -> DailiesResult {
         let nowUtc = Int64(now.timeIntervalSince1970.rounded(.down))
         let apps = try DailyStore.groups(db: db)
-        let tracked = try DailyStore.load(db: db, apps: apps).compactMap { group, setup -> Tracked? in
+        let tracked = try DailyStore.loadRows(db: db, apps: apps).compactMap { group, row -> Tracked? in
+            let setup = row.setup
             guard setup.enabled, let minute = setup.resetMinute, UsageRank.kindOf(apps: apps, group: group) == .gacha else { return nil }
-            return Tracked(group: group, rule: setup.rule, minute: minute,
+            return Tracked(group: group, rule: setup.rule, minute: minute, changedUtc: row.updatedUtc,
                            days: GameDays.last(days, nowUtc: nowUtc, resetMinute: minute, zone: zone))
         }
         guard let from = tracked.map({ $0.days[0].start }).min() else { return DailiesResult() }
 
         let window = UsageWindow(db: db, context: UsageContext(now: now, zone: zone, running: running, db: db, deviceScope: .all))
         let segments = Dictionary(grouping: window.segments(from: from, to: nowUtc + 1), by: \.group)
+        let opened = Set(try everOpened(db: db, nowUtc: nowUtc).map(apps.groupOf))
         let localDevice = window.localDeviceId ?? ""
-        let dailies = tracked.map { build($0, apps: apps, segments: segments[$0.group] ?? [], localDevice: localDevice) }
+        let dailies = tracked.map { build($0, apps: apps, everOpened: opened.contains($0.group), segments: segments[$0.group] ?? [], localDevice: localDevice) }
         return DailiesResult(
             left: sortedByReset(dailies.filter { !$0.done }),
             done: dailies.filter(\.done).sorted { byName($0.name, $1.name) ?? ($0.appId < $1.appId) }
         )
+    }
+
+    /// One look into the index per app, not a read of the Sessions.
+    static let everOpenedSql = "SELECT id FROM apps WHERE EXISTS (SELECT 1 FROM sessions WHERE app_id = apps.id AND start_utc <= ?1);"
+
+    /// The apps with a Session at all, however old.
+    private static func everOpened(db: SQLiteDatabase, nowUtc: Int64) throws -> [Int64] {
+        let stmt = try db.prepare(everOpenedSql)
+        try stmt.bind(int64: nowUtc, at: 1)
+        var ids: [Int64] = []
+        while try stmt.step() { ids.append(stmt.columnInt64(at: 0)) }
+        return ids
     }
 
     /// Soonest reset first, then name.
@@ -56,10 +70,11 @@ public enum DailiesQuery {
         let group: Int64
         let rule: DoneRule
         let minute: Int
+        let changedUtc: Int64
         let days: [GameDay]
     }
 
-    private static func build(_ t: Tracked, apps: AppGroups, segments: [UsageSeg], localDevice: String) -> Daily {
+    private static func build(_ t: Tracked, apps: AppGroups, everOpened: Bool, segments: [UsageSeg], localDevice: String) -> Daily {
         // openSeconds joins overlapping Sessions whatever their Device, so time open on both at once counts once.
         func played(_ day: GameDay) -> Int64 { UsageUptime.openSeconds(segs: segments, from: day.start, to: day.end) }
         func isDone(_ day: GameDay) -> Bool {
@@ -80,7 +95,8 @@ public enum DailiesQuery {
             appId: t.group, name: UsageRank.nameOf(apps: apps, group: t.group), rule: t.rule, done: done,
             playingNow: segments.contains { $0.open }, playedSeconds: played(today),
             openedUtc: opened?.start, deviceId: opened?.deviceId,
-            gameDayStartUtc: today.start, nextResetUtc: today.end, resetMinute: t.minute, cells: cells
+            gameDayStartUtc: today.start, nextResetUtc: today.end, resetMinute: t.minute,
+            everOpened: everOpened, changedUtc: t.changedUtc, cells: cells
         )
     }
 

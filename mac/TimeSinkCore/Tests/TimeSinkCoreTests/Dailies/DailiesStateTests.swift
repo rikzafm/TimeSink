@@ -116,16 +116,35 @@ final class DailiesStateTests: XCTestCase {
         XCTAssertEqual(asked, 5)
     }
 
-    func testNextReminderIsOffWhenNothingCouldShow() throws {
+    func testNextReminderTile() throws {
+        let state = try makeState()
+        state.notificationAccess = .allowed
+        XCTAssertEqual(state.nextReminderText, "None", "no game has a Daily")
+        state.saveDaily(appId: 1, DailySetup(resetMinute: 180))
+        XCTAssertEqual(state.nextReminderText, "None", "reminders are on, but the game was never opened")
+
+        try state.db.exec("INSERT INTO sessions (app_id, start_utc, end_utc, last_seen_utc) VALUES (1, 1700000000, 1700000100, 1700000100);")
+        state.refresh()
+        XCTAssertEqual(state.nextReminderText, Formatters.clock12(try XCTUnwrap(state.nextReminderUtc)))
+
+        state.notificationAccess = .refused
+        XCTAssertEqual(state.nextReminderText, "Off")
+        state.notificationAccess = .allowed
+        state.setLastCall(0)
+        XCTAssertNotNil(state.nextReminderUtc, "the evening is still on")
+        state.setEveningReminder(nil)
+        XCTAssertEqual(state.nextReminderText, "Off")
+        state.setLastCall(1)
+        state.setDailiesEnabled(false)
+        XCTAssertEqual(state.nextReminderText, "Off")
+        XCTAssertEqual(state.dailies.count, 1, "still counted for the Games row in Settings")
+    }
+
+    func testANeverOpenedGameIsStillLeft() throws {
         let state = try makeState()
         state.saveDaily(appId: 1, DailySetup(resetMinute: 180))
-        XCTAssertNotNil(state.nextReminderUtc)
-        state.notificationAccess = .refused
-        XCTAssertNil(state.nextReminderUtc)
-        state.notificationAccess = .allowed
-        state.setDailiesEnabled(false)
-        XCTAssertNil(state.nextReminderUtc)
-        XCTAssertEqual(state.dailies.count, 1, "still counted for the Games row in Settings")
+        XCTAssertEqual(state.dailies.left.map(\.everOpened), [false])
+        XCTAssertEqual(state.dailies.count, 1)
     }
 
     func testOnlyTheScreenReadsTheHistory() throws {
@@ -201,7 +220,7 @@ final class DailiesStateTests: XCTestCase {
     func testTexts() {
         func daily(_ rule: DoneRule, playing: Bool, played: Int64, opened: Int64?) -> Daily {
             Daily(appId: 1, name: "a", rule: rule, done: false, playingNow: playing, playedSeconds: played, openedUtc: opened, deviceId: nil,
-                  gameDayStartUtc: 0, nextResetUtc: 22680, resetMinute: 0, cells: [])
+                  gameDayStartUtc: 0, nextResetUtc: 22680, resetMinute: 0, everOpened: true, changedUtc: 0, cells: [])
         }
         let resets = "resets \(Formatters.clock12(22680))"
         XCTAssertEqual(DailyText.left(daily(.open, playing: false, played: 0, opened: nil), 0), "Not opened yet · \(resets)")
@@ -224,7 +243,7 @@ final class DailiesStateTests: XCTestCase {
 
     private func left(_ rule: DoneRule = .open, from start: Int64, to reset: Int64, playing: Bool = false, played: Int64 = 0, opened: Int64? = nil) -> Daily {
         Daily(appId: 1, name: "a", rule: rule, done: false, playingNow: playing, playedSeconds: played, openedUtc: opened, deviceId: nil,
-              gameDayStartUtc: start, nextResetUtc: reset, resetMinute: 0, cells: [])
+              gameDayStartUtc: start, nextResetUtc: reset, resetMinute: 0, everOpened: true, changedUtc: 0, cells: [])
     }
 
     func testTheLastHourSaysSinceWhenAGameWasNotOpened() {

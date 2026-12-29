@@ -199,6 +199,9 @@ Each check has:
 | `now` | The instant of the check. A Session that starts later is not there yet: the query itself must leave it out, whatever its session loader does. |
 | `notice` | The notification shown: `title` and `body`, or `null`. |
 | `status` | The second line of the tray or menu bar tooltip, or `null`. |
-| `next` | When the next reminder would come if nothing more were played (the Next reminder tile), or `null`. |
+| `next` | When the next reminder would come if nothing more were played (the Next reminder tile), or `null`. A game never opened promises none. |
 
-A runner makes a new reminder object for every check, as after a restart, so that only `dailies.sent` in the database remembers what was shown. It passes a clock that writes `HH:mm`, whatever the platform uses. The text limits (63 characters for a title, 255 for a body) and the straight apostrophe are the same on both platforms.
+A runner makes a new reminder object for every check, as after a restart, so that only `dailies.sent` in the database remembers what was shown. It passes a clock that writes `HH:mm`, whatever the platform uses.
+Two inputs matter only here. A Session of 2026-12-01 in most cases says that the game has been opened before: a game without any Session gets no reminder. And `updatedUtc` of a `dailies` row is compared with the evening time: a Daily set up or changed after it is left out of that evening.
+
+The text limits (63 characters for a title, 255 for a body) and the straight apostrophe are the same on both platforms.

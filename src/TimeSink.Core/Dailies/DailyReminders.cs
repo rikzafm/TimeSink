@@ -19,6 +19,9 @@ public sealed record ReminderSettings(bool Enabled, TimeSpan? Evening, int LastC
         TimeSpan.TryParseExact(s.Get(Setting.DailiesEvening), @"hh\:mm", CultureInfo.InvariantCulture, out var t) ? t : null,
         s.Get(Setting.DailiesLastCall),
         s.Get(Setting.DailiesRemindLater));
+
+    /// <summary>Whether any reminder can come at all with these settings.</summary>
+    public bool AnyOn => Enabled && (Evening is not null || LastCallHours > 0);
 }
 
 /// <summary>
@@ -27,8 +30,10 @@ public sealed record ReminderSettings(bool Enabled, TimeSpan? Evening, int LastC
 /// remembered in <c>dailies.sent</c>, so a restart repeats nothing.
 /// <list type="bullet">
 /// <item><b>Evening:</b> the latest evening time at or before now, for the Dailies left that were already in their current Game
-/// day at that time. A missed one therefore expires game by game as each resets.</item>
+/// day at that time. A missed one therefore expires game by game as each resets. A game set up or changed after that time waits
+/// for the next evening: the user was just looking at it.</item>
 /// <item><b>Last call:</b> a Daily left within the chosen hours of its reset, once per game per Game day.</item>
+/// <item><b>Never opened:</b> a game without a single Session on any device gets no reminder of either kind until it has been opened once.</item>
 /// <item><b>Late:</b> more than <see cref="LateSeconds"/> past its time. With <c>dailies.remindLater</c> off it is marked sent and not shown.</item>
 /// <item>One check shows one notification at most. When both are due the last call wins, unless the evening one lists other games too; then
 /// one evening notification covers all of them. Both are marked sent.</item>
@@ -58,6 +63,7 @@ public sealed class DailyReminders(Db db, TimeZoneInfo zone, Func<long, string> 
         var sent = stored.Split('|', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
         var keep = new HashSet<string>();
 
+        var left = dailies.Left.Where(d => d.EverOpened).ToList();
         List<Daily> evening = [];
         if (settings.Evening is { } time)
         {
@@ -65,7 +71,7 @@ public sealed class DailyReminders(Db db, TimeZoneInfo zone, Func<long, string> 
             var token = string.Create(CultureInfo.InvariantCulture, $"E:{at}");
             if (!sent.Contains(token))
             {
-                evening = dailies.Left.Where(d => d.GameDayStartUtc <= at).ToList();
+                evening = left.Where(d => d.GameDayStartUtc <= at && d.ChangedUtc <= at).ToList();
                 if (evening.Count > 0) keep.Add(token);
                 if (now - at > LateSeconds && !settings.RemindLater) evening = [];
             }
@@ -79,7 +85,7 @@ public sealed class DailyReminders(Db db, TimeZoneInfo zone, Func<long, string> 
                 keep.Add(token);
         List<Daily> last = [];
         if (settings.LastCallHours > 0)
-            foreach (var d in dailies.Left)
+            foreach (var d in left)
             {
                 var at = d.NextResetUtc - settings.LastCallHours * 3600L;
                 if (now < at || !keep.Add(string.Create(CultureInfo.InvariantCulture, $"L:{d.AppId}:{d.NextResetUtc}"))) continue;
@@ -144,12 +150,14 @@ public sealed class DailyReminders(Db db, TimeZoneInfo zone, Func<long, string> 
 
     /// <summary>
     /// When the next reminder would come if nothing more were played: a game done now is left again after its reset. Null when
-    /// reminders or dailies are off, or without Dailies.
+    /// reminders or dailies are off, without Dailies, and when no game has been opened yet.
     /// </summary>
     public static long? Next(DailiesResult dailies, ReminderSettings settings, DateTimeOffset now, TimeZoneInfo zone)
     {
         if (!settings.Enabled) return null;
         var nowUtc = now.ToUnixTimeSeconds();
+        var left = dailies.Left.Where(d => d.EverOpened).ToList();
+        var all = left.Concat(dailies.Done).ToList();
         long? next = null;
         void Offer(long at) { if (at > nowUtc && (next is null || at < next)) next = at; }
 
@@ -160,11 +168,11 @@ public sealed class DailyReminders(Db db, TimeZoneInfo zone, Func<long, string> 
             for (var i = 0; i <= 2; i++)
             {
                 var at = LocalDays.AtTime(today.AddDays(i), time, zone);
-                if (at > nowUtc && (dailies.Left.Any(d => at < d.NextResetUtc) || dailies.Left.Concat(dailies.Done).Any(d => at >= d.NextResetUtc))) { Offer(at); break; }
+                if (at > nowUtc && (left.Any(d => at < d.NextResetUtc) || all.Any(d => at >= d.NextResetUtc))) { Offer(at); break; }
             }
         }
         if (settings.LastCallHours > 0)
-            foreach (var d in dailies.Left.Concat(dailies.Done))
+            foreach (var d in all)
             {
                 var call = d.NextResetUtc - settings.LastCallHours * 3600L;
                 Offer(!d.Done && call > nowUtc ? call : ResetTime.Next(d.ResetMinute, d.NextResetUtc, zone) - settings.LastCallHours * 3600L);

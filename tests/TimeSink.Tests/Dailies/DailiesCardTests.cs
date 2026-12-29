@@ -93,7 +93,7 @@ public sealed class DailiesCardTests : IDisposable
     private static long At(int day, int hour, int minute = 0) => new DateTimeOffset(2026, 12, day, hour, minute, 0, TimeSpan.Zero).ToUnixTimeSeconds();
 
     private static Daily Daily(bool done = false, DoneRule rule = DoneRule.Open, bool playing = false, long played = 0, long? opened = null, long? start = null, long? reset = null) =>
-        new(1, "Game", rule, done, playing, played, opened, opened is null ? null : "pc", start ?? At(30, 2), reset ?? At(31, 2), 120, []);
+        new(1, "Game", rule, done, playing, played, opened, opened is null ? null : "pc", start ?? At(30, 2), reset ?? At(31, 2), 120, true, 1, []);
 
     private static DailiesResult Of(int left, int done, long? reset = null) =>
         new(Enumerable.Range(0, left).Select(_ => Daily(reset: reset)).ToList(), Enumerable.Range(0, done).Select(_ => Daily(done: true, opened: At(30, 12))).ToList());

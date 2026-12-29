@@ -1082,7 +1082,10 @@
         {"app": 1, "resetMinute": 120},
         {"app": 2, "resetMinute": 180}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
       "checks": [
         {"now": "2026-12-30T20:59:30Z", "notice": null, "status": "2 dailies left, next reset 02:00", "next": "2026-12-30T21:00:00Z"},
@@ -1107,6 +1110,8 @@
         {"app": 2, "resetMinute": 180}
       ],
       "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
         {"app": 2, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
       ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
@@ -1129,6 +1134,7 @@
         {"app": 1, "resetMinute": 120}
       ],
       "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
         {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
       ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
@@ -1149,6 +1155,8 @@
         {"app": 2, "resetMinute": 180}
       ],
       "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
         {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"},
         {"app": 2, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
       ],
@@ -1166,7 +1174,9 @@
       "dailies": [
         {"app": 1, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
       "checks": [
         {"now": "2026-12-31T00:59:59Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-31T01:00:00Z"},
@@ -1188,7 +1198,9 @@
       "dailies": [
         {"app": 1, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
       "checks": [
         {
@@ -1209,6 +1221,7 @@
         {"app": 1, "resetMinute": 120, "rule": "play10"}
       ],
       "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
         {"app": 1, "start": "2026-12-30T12:00:00Z", "end": "2026-12-30T12:05:00Z"}
       ],
       "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
@@ -1232,7 +1245,10 @@
         {"app": 1, "resetMinute": 120},
         {"app": 2, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
       "checks": [
         {
@@ -1252,7 +1268,9 @@
       "dailies": [
         {"app": 1, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "Off", "lastCall": 3, "remindLater": true},
       "checks": [
         {"now": "2026-12-30T22:59:59Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-30T23:00:00Z"},
@@ -1274,6 +1292,7 @@
         {"app": 1, "resetMinute": 120}
       ],
       "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
         {"app": 1, "start": "2026-12-30T22:00:00Z", "end": "2026-12-30T22:05:00Z"}
       ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
@@ -1298,7 +1317,10 @@
         {"app": 1, "resetMinute": 120},
         {"app": 2, "resetMinute": 180}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
       "checks": [
         {
@@ -1321,7 +1343,10 @@
         {"app": 1, "resetMinute": 120},
         {"app": 2, "resetMinute": 180}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": false},
       "checks": [
         {
@@ -1341,7 +1366,9 @@
       "dailies": [
         {"app": 1, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": false},
       "checks": [
         {"now": "2026-12-30T21:05:01Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-31T01:00:00Z"},
@@ -1361,7 +1388,10 @@
         {"app": 1, "resetMinute": 120},
         {"app": 2, "resetMinute": 180}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 0, "remindLater": true},
       "checks": [
         {
@@ -1383,7 +1413,10 @@
         {"app": 1, "resetMinute": 120},
         {"app": 2, "resetMinute": 180}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
       "checks": [
         {"now": "2026-12-31T10:00:00Z", "notice": null, "status": "2 dailies left, next reset 02:00", "next": "2026-12-31T21:00:00Z"}
@@ -1398,7 +1431,9 @@
       "dailies": [
         {"app": 1, "resetMinute": 0}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "23:00", "lastCall": 1, "remindLater": true},
       "checks": [
         {
@@ -1421,7 +1456,10 @@
         {"app": 1, "resetMinute": 0},
         {"app": 2, "resetMinute": 180}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "23:00", "lastCall": 1, "remindLater": true},
       "checks": [
         {
@@ -1442,7 +1480,9 @@
       "dailies": [
         {"app": 1, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
       "checks": [
         {
@@ -1474,7 +1514,9 @@
       "dailies": [
         {"app": 1, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": false, "evening": "21:00", "lastCall": 1, "remindLater": true},
       "checks": [
         {"now": "2026-12-30T21:00:00Z", "notice": null, "status": null, "next": null}
@@ -1487,7 +1529,9 @@
         {"id": 1, "name": "Blue Archive"}
       ],
       "dailies": [],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
       "checks": [
         {"now": "2026-12-30T21:00:00Z", "notice": null, "status": null, "next": null}
@@ -1502,7 +1546,9 @@
       "dailies": [
         {"app": 1, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "Off", "lastCall": 0, "remindLater": true},
       "checks": [
         {"now": "2026-12-30T21:00:00Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": null},
@@ -1532,7 +1578,16 @@
         {"app": 7, "resetMinute": 120},
         {"app": 8, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 3, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 4, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 5, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 6, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 7, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 8, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
       "checks": [
         {
@@ -1552,7 +1607,9 @@
       "dailies": [
         {"app": 1, "resetMinute": 120}
       ],
-      "sessions": [],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
       "settings": {"enabled": true, "evening": "Off", "lastCall": 1, "remindLater": true},
       "checks": [
         {
@@ -1560,6 +1617,180 @@
           "notice": {"title": "An Extremely Long Game Title That Goes On And… resets in 1h 00m", "body": "You haven't opened it since the last reset."},
           "status": "1 daily left, next reset 02:00",
           "next": "2027-01-01T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "set-up-after-the-evening-time",
+      "description": "A game set up at 21:30 is not in that evening's reminder; its last call and the next evening come as usual",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "updatedUtc": 1798666200}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T21:30:30Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": "2026-12-31T01:00:00Z"},
+        {
+          "now": "2026-12-31T01:00:00Z",
+          "notice": {"title": "Blue Archive resets in 1h 00m", "body": "You haven't opened it since the last reset."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2026-12-31T21:00:00Z"
+        },
+        {
+          "now": "2026-12-31T21:00:00Z",
+          "notice": {"title": "1 daily left", "body": "Blue Archive resets at 02:00."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2027-01-01T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "set-up-at-the-evening-time",
+      "description": "A game set up at 21:00:00 sharp is in the reminder of 21:00; one second later is not",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "updatedUtc": 1798664400},
+        {"app": 2, "resetMinute": 180, "updatedUtc": 1798664401}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T21:00:10Z",
+          "notice": {"title": "1 daily left", "body": "Blue Archive resets at 02:00."},
+          "status": "2 dailies left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "set-up-late-with-another-game-left",
+      "description": "Back at 23:40, after a change on the other device at 22:00: only the game that was not changed is listed",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120, "updatedUtc": 1798668000},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"},
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T23:40:00Z",
+          "notice": {"title": "1 daily left", "body": "Honkai: Star Rail resets at 03:00."},
+          "status": "2 dailies left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "never-opened",
+      "description": "A game without a single Session gets no reminder of either kind; the tooltip still counts it, and no next reminder is promised",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T20:00:00Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": null},
+        {"now": "2026-12-30T21:00:00Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": null},
+        {"now": "2026-12-31T01:00:00Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": null}
+      ]
+    },
+    {
+      "name": "never-opened-next-to-one-that-was",
+      "description": "Only the game that has been opened before is reminded of",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Honkai: Star Rail"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120},
+        {"app": 2, "resetMinute": 180}
+      ],
+      "sessions": [
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T21:00:00Z",
+          "notice": {"title": "1 daily left", "body": "Honkai: Star Rail resets at 03:00."},
+          "status": "2 dailies left, next reset 02:00",
+          "next": "2026-12-31T02:00:00Z"
+        },
+        {"now": "2026-12-31T01:00:00Z", "notice": null, "status": "2 dailies left, next reset 02:00", "next": "2026-12-31T02:00:00Z"},
+        {
+          "now": "2026-12-31T02:00:00Z",
+          "notice": {"title": "Honkai: Star Rail resets in 1h 00m", "body": "You haven't opened it since the last reset."},
+          "status": "2 dailies left, next reset 03:00",
+          "next": "2026-12-31T21:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "opened-for-the-first-time",
+      "description": "Reminders begin once a game has been opened for the first time",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 1, "start": "2026-12-30T22:00:00Z", "end": "2026-12-30T22:05:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {"now": "2026-12-30T21:00:00Z", "notice": null, "status": "1 daily left, next reset 02:00", "next": null},
+        {"now": "2026-12-30T22:30:00Z", "notice": null, "status": "1 daily done, next reset 02:00", "next": "2026-12-31T21:00:00Z"},
+        {
+          "now": "2026-12-31T21:00:00Z",
+          "notice": {"title": "1 daily left", "body": "Blue Archive resets at 02:00."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2027-01-01T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "opened-only-on-the-other-device",
+      "description": "A game opened once on the other device has been opened",
+      "apps": [
+        {"id": 1, "name": "Blue Archive"},
+        {"id": 2, "name": "Blue Archive", "device": "mac", "mainId": 1}
+      ],
+      "dailies": [
+        {"app": 1, "resetMinute": 120}
+      ],
+      "sessions": [
+        {"app": 2, "start": "2026-12-01T12:00:00Z", "end": "2026-12-01T12:30:00Z"}
+      ],
+      "settings": {"enabled": true, "evening": "21:00", "lastCall": 1, "remindLater": true},
+      "checks": [
+        {
+          "now": "2026-12-30T21:00:00Z",
+          "notice": {"title": "1 daily left", "body": "Blue Archive resets at 02:00."},
+          "status": "1 daily left, next reset 02:00",
+          "next": "2026-12-31T01:00:00Z"
         }
       ]
     }

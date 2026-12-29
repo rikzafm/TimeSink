@@ -23,6 +23,8 @@ final class DailiesFixtureTests: XCTestCase {
                 // The card and the reminder check ask for the current Game day alone: all but the history must come out the same.
                 let brief = try DailiesQuery.run(db: db, now: Self.date(c.now), zone: zone, days: 1)
                 XCTAssertEqual(brief.all.map { Row($0, history: false) }, result.all.map { Row($0, history: false) }, "\(c.name): days 1")
+                XCTAssertEqual(brief.all.map(\.everOpened), result.all.map(\.everOpened), "\(c.name): ever opened")
+                XCTAssertEqual(brief.all.map(\.changedUtc), result.all.map(\.changedUtc), "\(c.name): changed")
                 XCTAssertEqual(brief.all.map(\.cells), result.all.map { [$0.cells.last!] }, "\(c.name): current cell")
             }
             ran += 1
@@ -63,7 +65,7 @@ final class DailiesFixtureTests: XCTestCase {
             ran += 1
         }
         print("dailies.json: ran \(ran) reminder cases, \(checks) checks")
-        XCTAssertGreaterThanOrEqual(ran, 23)
+        XCTAssertGreaterThanOrEqual(ran, 30)
     }
 
     /// A field this runner does not know would otherwise go unchecked.

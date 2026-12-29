@@ -54,12 +54,15 @@ public static class DailyStore
     internal static AppGroups Groups(SqliteConnection c) => AppGroups.Load(c, deviceScope: DeviceScope.All);
 
     /// <summary>The effective setup of every group in <paramref name="apps"/> that has a stored row, by group.</summary>
-    internal static Dictionary<long, DailySetup> Load(SqliteConnection c, AppGroups apps) =>
+    internal static Dictionary<long, DailySetup> Load(SqliteConnection c, AppGroups apps) => LoadRows(c, apps).ToDictionary(g => g.Key, g => g.Value.Setup);
+
+    /// <summary><see cref="Load"/> with the time each setup was last changed.</summary>
+    internal static Dictionary<long, Row> LoadRows(SqliteConnection c, AppGroups apps) =>
         Rows(c).Where(r => apps.ContainsKey(r.Key))
             .GroupBy(r => apps.GroupOf(r.Key))
-            .ToDictionary(g => g.Key, g => g.OrderByDescending(r => r.Value.UpdatedUtc).ThenBy(r => r.Key != g.Key).ThenBy(r => r.Key).First().Value.Setup);
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(r => r.Value.UpdatedUtc).ThenBy(r => r.Key != g.Key).ThenBy(r => r.Key).First().Value);
 
-    private sealed record Row(DailySetup Setup, long UpdatedUtc);
+    internal sealed record Row(DailySetup Setup, long UpdatedUtc);
 
     private static Dictionary<long, Row> Rows(SqliteConnection c)
     {

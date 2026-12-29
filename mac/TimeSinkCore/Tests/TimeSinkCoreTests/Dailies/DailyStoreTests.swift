@@ -157,6 +157,28 @@ final class DailyStoreTests: XCTestCase {
         XCTAssertEqual(try DailiesQuery.run(db: db, now: after, zone: utc, running: []).left.map(\.playingNow), [false])
     }
 
+    /// However old the Session, also for the check that reads one Game day, and also on a Merged app. One that starts later does not count yet.
+    func testEverOpenedAndWhenTheDailyWasChanged() throws {
+        let db = try games(), lib = MacAppLibrary(db: db)
+        for id in 1...3 { try DailyStore.save(db: db, appId: Int64(id), setup: atFive, nowUtc: now + Int64(id)) }
+        try db.exec("INSERT INTO sessions (app_id, start_utc, end_utc, last_seen_utc) VALUES (1, 1000, 1100, 1100), (2, \(now + 60), NULL, \(now + 60));")
+        func read(at second: Int64) throws -> [String] {
+            try DailiesQuery.run(db: db, now: Date(timeIntervalSince1970: TimeInterval(second)), zone: utc, days: 1).all.sorted { $0.appId < $1.appId }.map { "\($0.appId) \($0.everOpened) \($0.changedUtc - now)" }
+        }
+        XCTAssertEqual(try read(at: now + 59), ["1 true 1", "2 false 2", "3 false 3"])
+        XCTAssertEqual(try read(at: now + 60), ["1 true 1", "2 true 2", "3 false 3"])
+        try lib.merge(mainId: 3, candidateIds: [1])
+        XCTAssertEqual(try read(at: now + 59), ["2 false 2", "3 true 3"])
+    }
+
+    func testEverOpenedLooksIntoTheIndexOncePerApp() throws {
+        let db = try games()
+        let plan = try rows(db, "EXPLAIN QUERY PLAN " + DailiesQuery.everOpenedSql.replacingOccurrences(of: "?1", with: "\(now)")).joined(separator: "\n")
+        let sessions = plan.components(separatedBy: "\n").filter { $0.contains(" sessions ") }
+        XCTAssertEqual(sessions.count, 1, plan)
+        XCTAssertTrue(sessions.allSatisfy { $0.contains("SEARCH") && $0.contains("COVERING INDEX") && $0.contains("(app_id=? AND start_utc<?)") }, plan)
+    }
+
     // MARK: - The setup card's list
 
     func testOnlyUnsetTrackedGachaGamesAreOffered() throws {

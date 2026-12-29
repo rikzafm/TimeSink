@@ -13,6 +13,9 @@ public struct ReminderSettings: Sendable, Equatable {
     public var lastCallHours = 1
     public var remindLater = true
 
+    /// Whether any reminder can come at all with these settings.
+    public var anyOn: Bool { enabled && (eveningMinute != nil || lastCallHours > 0) }
+
     public init(enabled: Bool = true, eveningMinute: Int? = 21 * 60, lastCallHours: Int = 1, remindLater: Bool = true) {
         self.enabled = enabled
         self.eveningMinute = eveningMinute

@@ -52,4 +52,5 @@ Built 2026-12-30, uncommitted. Not resolved: it needs the owner's permission, a 
 
 **Choices**
 - Notifications have no sound; the spec does not mention one.
-- "Next reminder" also reads "Off" while notifications are refused.
+- "Next reminder" reads "Off" when dailies or reminders are off or macOS refuses notifications, and "None" when there is nothing to remind of.
+- Added at the owner's request (decision 215): a game set up after the evening time waits for the next evening, and a game never opened gets no reminder. All 30 reminder cases pass; full suite 299 of 299.

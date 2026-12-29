@@ -120,6 +120,7 @@ Reference: `.scratch/gacha-dailies/spec.md`, ticket 10. Use two real games and a
 | [ ] | A real reset passes with the flyout or popover open | The game moves back to left (or stays done if it is running) within a second or two, without a click. | | | |
 | [ ] | Evening reminder at its time | One notification. Clicking it opens Dailies; with the flyout already open it switches and stays open. | | | |
 | [ ] | Last call | Once, for a game not opened since the evening reminder. None for one that was. | | | |
+| [ ] | Set up a game after the evening reminder time, and track one that was never opened | The first is quiet that evening and has its last call; the second gets no reminder until it has been opened once. | | | |
 | [ ] | A reminder while a game runs full screen | Note what Windows or macOS does with it: shown, or kept in the notification centre. | | | |
 | [ ] | PC off at reminder time | One reminder after signing in, listing only games that have not reset since. | | n/a | |
 | [ ] | Mac asleep at reminder time | One reminder after waking, not listing a game opened on the PC meanwhile once its file has been read. | n/a | | |

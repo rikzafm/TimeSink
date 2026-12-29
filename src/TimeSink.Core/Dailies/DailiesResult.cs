@@ -8,10 +8,11 @@ public enum DailyCell { Blank, Missed, Done, CurrentLeft, CurrentDone }
 /// overlaps counted once. <c>OpenedUtc</c> and <c>DeviceId</c> are the start and Device of the first Session that touches the
 /// current Game day, or null when none does: this Device's first Session if it has one, so another Device is named only when the
 /// game was opened nowhere else. <c>OpenedUtc</c> lies before the Daily reset when the game was left open across it.
-/// <c>Cells</c> are the last Game days, oldest first, the current one last.
+/// <c>EverOpened</c> is false until the game has its first Session on any Device, and <c>ChangedUtc</c> is when its Daily was set up or
+/// last changed; the reminders go by both. <c>Cells</c> are the last Game days, oldest first, the current one last.
 /// </summary>
 public sealed record Daily(long AppId, string Name, DoneRule Rule, bool Done, bool PlayingNow, long PlayedSeconds,
-    long? OpenedUtc, string? DeviceId, long GameDayStartUtc, long NextResetUtc, int ResetMinute, IReadOnlyList<DailyCell> Cells);
+    long? OpenedUtc, string? DeviceId, long GameDayStartUtc, long NextResetUtc, int ResetMinute, bool EverOpened, long ChangedUtc, IReadOnlyList<DailyCell> Cells);
 
 /// <summary>Every Daily: those left by soonest reset then name, those done by name.</summary>
 public sealed record DailiesResult(IReadOnlyList<Daily> Left, IReadOnlyList<Daily> Done)

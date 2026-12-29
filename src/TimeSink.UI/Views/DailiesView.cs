@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using TimeSink.Core.Dailies;
 using TimeSink.Core.Devices;
+using TimeSink.Core.Settings;
 using TimeSink.Core.Theming;
 using TimeSink.Core.Usage;
 using TimeSink.UI.Controls;
@@ -23,7 +24,7 @@ internal sealed class DailiesView : UserControl
 {
     private const int RefreshEverySeconds = 30;
 
-    private sealed record Data(DailiesResult Dailies, long? NextReminder, Dictionary<string, (string Name, bool IsLocal)> Devices);
+    private sealed record Data(DailiesResult Dailies, long? NextReminder, bool RemindersOn, Dictionary<string, (string Name, bool IsLocal)> Devices);
 
     private readonly string _dbPath;
     private readonly ThemeService _themes;
@@ -74,7 +75,8 @@ internal sealed class DailiesView : UserControl
         if (await _loader.Refresh(c =>
             {
                 var dailies = DailiesQuery.Run(c);
-                return new Data(dailies, DailyReminders.Next(path, dailies, c.Now, c.Zone), DeviceInfoService.Load(path));
+                var settings = ReminderSettings.From(AppSettings.ForFile(path));
+                return new Data(dailies, DailyReminders.Next(dailies, settings, c.Now, c.Zone), settings.AnyOn, DeviceInfoService.Load(path));
             }, d => _data = d)) Render();
     }
 
@@ -135,7 +137,7 @@ internal sealed class DailiesView : UserControl
         AppIcons.Load(_dbPath, d.Left.Concat(d.Done).Select(g => g.AppId));
 
         var next = d.NextResetUtc is { } reset ? ResetTime.Countdown(reset - now) : Str(DailiesStringKeys.None);
-        var reminder = data.NextReminder is { } at ? Clock(at) : Str(d.Count == 0 ? DailiesStringKeys.None : DailiesStringKeys.Off);
+        var reminder = data.NextReminder is { } at ? Clock(at) : Str(d.Count == 0 || data.RemindersOn ? DailiesStringKeys.None : DailiesStringKeys.Off);
         var lines = d.Left.Concat(d.Done).ToDictionary(g => g.AppId, g => (Status: Str(DailyPhrases.Status(g, now, TimeZoneInfo.Local, Clock, OtherDevice(data, g))), Time: ResetTime.Countdown(g.NextResetUtc - now)));
         var key = $"{next} {reminder} {d.Left.Count}\n" + string.Join('\n', d.Left.Concat(d.Done).Select(g => $"{g.AppId} {g.Name} {lines[g.AppId]} {string.Join(',', g.Cells)} {AppIcons.Get(g.AppId) is not null}"));
         if (!force && key == _key) return;

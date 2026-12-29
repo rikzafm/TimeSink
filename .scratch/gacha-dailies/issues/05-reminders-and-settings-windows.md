@@ -30,11 +30,11 @@ Built 2026-12-30, uncommitted. Left for a person: look at the tray tooltip, and 
 
 | Done when | Result |
 |---|---|
-| Fixture cases pass; a restart repeats nothing | 23 reminder cases; the published Agent showed one reminder, and none after a restart |
+| Fixture cases pass; a restart repeats nothing | 30 reminder cases; the published Agent showed one reminder, and none after a restart |
 | Back at 23:40 one, after every reset none, remindLater off none | Fixture `late-evening`, `evening-expired`, `late-and-remind-later-off` |
 | Clicking works from cold, from standby, with the flyout open, and never closes it | All three, and a flyout that was closing at that moment, by sending the Agent the message Windows sends for a click. Not clicked by hand |
 | Off: no notification and no second tooltip line | Fixture `dailies-off` |
 | Memory and idle CPU | 6.5 MB private, 20.5 MB working set, 0.23% of one core over 40 s |
 
 - The tooltip's text is covered by the fixture and set with the same call as the icon, but it was not seen on screen.
-- Setting up a game in the evening after the reminder time shows a reminder at the next check, because its rule is already met. That is the spec to the letter.
+- Added at the owner's request (decision 215): a game set up after the evening time waits for the next evening, and a game never opened gets no reminder. When reminders are on but no game has been opened yet, the Next reminder tile says "None".

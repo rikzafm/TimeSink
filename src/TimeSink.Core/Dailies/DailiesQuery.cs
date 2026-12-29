@@ -26,24 +26,38 @@ public static class DailiesQuery
     {
         var nowUtc = now.ToUnixTimeSeconds();
         var apps = DailyStore.Groups(c);
-        var tracked = DailyStore.Load(c, apps)
-            .Where(d => d.Value is { Enabled: true, ResetMinute: not null } && UsageRank.KindOf(apps, d.Key) == AppKind.Gacha)
-            .Select(d => (Group: d.Key, d.Value.Rule, Minute: d.Value.ResetMinute!.Value, Days: GameDays.Last(days, nowUtc, d.Value.ResetMinute!.Value, zone)))
+        var tracked = DailyStore.LoadRows(c, apps)
+            .Where(d => d.Value.Setup is { Enabled: true, ResetMinute: not null } && UsageRank.KindOf(apps, d.Key) == AppKind.Gacha)
+            .Select(d => (Group: d.Key, Row: d.Value, Days: GameDays.Last(days, nowUtc, d.Value.Setup.ResetMinute!.Value, zone)))
             .ToList();
         if (tracked.Count == 0) return new DailiesResult([], []);
 
         var segments = UsageLoader.LoadSegments(c, tracked.Min(t => t.Days[0].Start), nowUtc, apps, running).ToLookup(s => s.Group);
+        var opened = EverOpened(c, nowUtc).Select(apps.GroupOf).ToHashSet();
         var localDevice = new SqliteUsageSource(c).LocalDeviceId;
-        var dailies = tracked.Select(t => Build(apps, t.Group, t.Rule, t.Minute, t.Days, segments[t.Group].ToList(), localDevice)).ToList();
+        var dailies = tracked.Select(t => Build(apps, t.Group, t.Row, opened.Contains(t.Group), t.Days, segments[t.Group].ToList(), localDevice)).ToList();
         return new DailiesResult(
             dailies.Where(d => !d.Done).OrderBy(d => d.NextResetUtc).ThenBy(d => d.Name, UsageRank.ByName).ToList(),
             dailies.Where(d => d.Done).OrderBy(d => d.Name, UsageRank.ByName).ToList());
     }
 
-    private static Daily Build(AppGroups apps, long group, DoneRule rule, int resetMinute, List<GameDay> days, List<UsageSeg> segments, string? localDevice)
+    /// <summary>The apps with a Session at all, however old. One look into the index per app, not a read of the Sessions.</summary>
+    private static List<long> EverOpened(SqliteConnection c, long nowUtc)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT id FROM apps WHERE EXISTS (SELECT 1 FROM sessions WHERE app_id = apps.id AND start_utc <= $now)";
+        cmd.Parameters.AddWithValue("$now", nowUtc);
+        using var r = cmd.ExecuteReader();
+        var ids = new List<long>();
+        while (r.Read()) ids.Add(r.GetInt64(0));
+        return ids;
+    }
+
+    private static Daily Build(AppGroups apps, long group, DailyStore.Row row, bool everOpened, List<GameDay> days, List<UsageSeg> segments, string? localDevice)
     {
         // Runs keep Devices apart because usage adds across them (decision 168). A Daily counts an overlap once wherever it is.
         var runs = UsageDays.Runs(segments.Select(s => s with { DeviceId = "" }));
+        var rule = row.Setup.Rule;
         long Played(GameDay day) => runs.Sum(r => UsageDays.Overlap(r, day.Start, day.End));
         bool IsDone(GameDay day) => rule == DoneRule.Play10 ? Played(day) >= DoneRules.PlaySeconds : segments.Any(s => Touches(s, day));
 
@@ -58,7 +72,7 @@ public static class DailiesQuery
             .OrderBy(s => !string.Equals(s.DeviceId, localDevice, StringComparison.OrdinalIgnoreCase)).ThenBy(s => s.Start)
             .Cast<UsageSeg?>().FirstOrDefault();
         return new Daily(group, UsageRank.NameOf(apps, group), rule, done, segments.Any(s => s.Open), Played(today),
-            opened?.Start, opened?.DeviceId, today.Start, today.End, resetMinute, cells);
+            opened?.Start, opened?.DeviceId, today.Start, today.End, row.Setup.ResetMinute!.Value, everOpened, row.UpdatedUtc, cells);
     }
 
     /// <summary>

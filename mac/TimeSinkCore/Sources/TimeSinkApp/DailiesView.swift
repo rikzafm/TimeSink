@@ -85,7 +85,7 @@ public struct DailiesView: View {
         return HStack(spacing: 8) {
             tile("Next reset", d.nextResetUtc.map { ResetTime.countdown($0 - now) } ?? "—")
             tile("Done", "\(d.done.count) of \(d.count)")
-            tile("Next reminder", state.nextReminderUtc.map { Formatters.clock12($0) } ?? "Off")
+            tile("Next reminder", state.nextReminderText)
         }
     }
 

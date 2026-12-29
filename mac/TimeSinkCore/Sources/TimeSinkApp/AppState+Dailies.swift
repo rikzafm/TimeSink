@@ -30,6 +30,12 @@ extension AppState {
         return DailyReminders.next(dailies, settings: reminderSettings, now: Date(timeIntervalSince1970: TimeInterval(liveNowUtc)), zone: .current)
     }
 
+    /// The Next reminder tile. "Off" is a choice, here or in System Settings; "None" means there is nothing to remind of, as on Windows.
+    public var nextReminderText: String {
+        if let at = nextReminderUtc { return Formatters.clock12(at) }
+        return dailies.count == 0 || (reminderSettings.anyOn && notificationAccess != .refused) ? "None" : "Off"
+    }
+
     // MARK: - Writing
 
     public func dailySetup(appId: Int64) -> DailySetup? {

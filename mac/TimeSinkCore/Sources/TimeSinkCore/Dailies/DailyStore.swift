@@ -56,6 +56,11 @@ public enum DailyStore {
 
     /// The effective setup of every group in `apps` that has a stored row, by group.
     static func load(db: SQLiteDatabase, apps: AppGroups) throws -> [Int64: DailySetup] {
+        try loadRows(db: db, apps: apps).mapValues(\.setup)
+    }
+
+    /// `load` with the time each setup was last changed.
+    static func loadRows(db: SQLiteDatabase, apps: AppGroups) throws -> [Int64: Row] {
         var best: [Int64: (id: Int64, row: Row)] = [:]
         for (id, row) in try rows(db: db) where apps.containsKey(id) {
             let group = apps.groupOf(id)
@@ -66,10 +71,10 @@ public enum DailyStore {
             }
             best[group] = (id, row)
         }
-        return best.mapValues(\.row.setup)
+        return best.mapValues(\.row)
     }
 
-    private struct Row {
+    struct Row {
         let setup: DailySetup
         let updatedUtc: Int64
     }

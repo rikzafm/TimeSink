@@ -167,6 +167,8 @@ Decided in Core by a pure `Check(now)` over the database, like `AlertEngine`; th
 
 - Nothing is sent when dailies are off, or when nothing is left.
 - **Evening:** take the latest evening time at or before now. It is due if it has not been sent, and at least one Daily left was already in its current Game day at that time. So a missed reminder expires by itself as each game resets. It lists only those games.
+- **Evening, set up late** (owner decision, 2026-12-30): a game whose Daily was set up or changed after the evening time is not in that evening's reminder. Its last call still comes, and so does the next evening's reminder.
+- **Never opened** (owner decision, 2026-12-30): a game without a single Session, on any device and however old, gets no evening reminder and no last call until it has been opened once. The card, the Dailies screen and the tooltip still show it as left.
 - **Last call:** due for a Daily left when now is within the chosen hours of its reset, once per game per Game day. Games due in the same check share one notification.
 - **Late:** a reminder more than 5 minutes past its time is late. With `dailies.remindLater` off, a late reminder is marked sent without being shown.
 - One check shows at most one notification. When both are due, the last call is shown and the evening one is marked sent, unless the evening one lists other games too. Then one evening notification covers all of them, and the last call is marked sent.
