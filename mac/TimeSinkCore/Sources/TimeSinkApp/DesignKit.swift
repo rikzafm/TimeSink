@@ -765,6 +765,7 @@ enum SVGPath {
             case "M", "L": arity = 2
             case "H", "V": arity = 1
             case "C": arity = 6
+            case "Q": arity = 4
             case "A": arity = 7
             default: arity = 0
             }
@@ -788,6 +789,10 @@ enum SVGPath {
                 case "C":
                     let end = CGPoint(x: a[4] + ox, y: a[5] + oy)
                     p.addCurve(to: end, control1: CGPoint(x: a[0] + ox, y: a[1] + oy), control2: CGPoint(x: a[2] + ox, y: a[3] + oy))
+                    cur = end
+                case "Q":
+                    let end = CGPoint(x: a[2] + ox, y: a[3] + oy)
+                    p.addQuadCurve(to: end, control: CGPoint(x: a[0] + ox, y: a[1] + oy))
                     cur = end
                 default:
                     let end = CGPoint(x: a[5] + ox, y: a[6] + oy)

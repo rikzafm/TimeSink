@@ -11,6 +11,7 @@ final class SettingsPageTests: XCTestCase {
     private var window: NSWindow!
 
     override func setUp() async throws {
+        _ = NSApplication.shared // Escape asks it for the key window; without it these tests only passed after others had made it
         let db = try SQLiteDatabase.inMemory()
         try Migrator.apply(to: db)
         state = TimeSinkApp.AppState(db: db)

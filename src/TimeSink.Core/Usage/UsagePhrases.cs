@@ -46,7 +46,7 @@ public static class UsagePhrases
         {
             var total = Math.Max(1, c.TotalSeconds);
             var share = (int)Math.Round((double)c.Apps[0].Seconds / total * 100);
-            return $"Every session ran {clock(minStart)} → {clock(maxEnd)} · each app {share}%";
+            return $"Everything ran {clock(minStart)} → {clock(maxEnd)} · each app {share}%";
         }
         var spanText = $"Active {clock(minStart)} → {clock(maxEnd)}";
         if (c.Apps.Count > 0)

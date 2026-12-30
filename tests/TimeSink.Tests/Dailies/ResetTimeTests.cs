@@ -91,4 +91,12 @@ public sealed class ResetTimeTests
         ResetTime.Next(12 * 60, noon, TimeZoneInfo.Utc).Should().Be(noon + 86400);
         ResetTime.Next(11 * 60, noon, TimeZoneInfo.Utc).Should().Be(noon + 23 * 3600);
     }
+
+    [Theory]
+    [InlineData(6 * 3600 + 18 * 60 + 5, "06:18:05")]
+    [InlineData(59, "00:00:59")]
+    [InlineData(24 * 3600, "24:00:00")]
+    [InlineData(0, "00:00:00")]
+    [InlineData(-5, "00:00:00")]
+    public void Timer_counts_to_the_second(long seconds, string expected) => ResetTime.Timer(seconds).Should().Be(expected);
 }

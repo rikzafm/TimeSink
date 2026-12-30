@@ -24,6 +24,8 @@ public class SettingsCatalogueTests
     [InlineData("ui.theme", "System")]
     [InlineData("ui.accent", "Lime")]
     [InlineData("ui.compact", "false")]
+    [InlineData("ui.todayLayout", "Classic")]
+    [InlineData("ui.header", "TwoRows")]
     [InlineData("alerts.goals", "true")]
     [InlineData("alerts.weekly", "false")]
     [InlineData("backup.mode", "Daily")]
@@ -38,6 +40,13 @@ public class SettingsCatalogueTests
     }
 
     [Fact]
+    public void Layout_and_header_offer_every_choice_by_name()
+    {
+        SettingsCatalogue.Find("todayLayout").OptionList.Select(o => o.Label).Should().Equal("Classic", "Tidy", "Side by side", "Timeline");
+        SettingsCatalogue.Find("header").OptionList.Select(o => o.Label).Should().Equal("Two rows", "One row");
+    }
+
+    [Fact]
     public void There_is_no_check_for_updates_row()
         => SettingsCatalogue.Rows.Should().NotContain(r => r.Label.Contains("update", StringComparison.OrdinalIgnoreCase)
                                                           || r.Id.Contains("update", StringComparison.OrdinalIgnoreCase));
@@ -45,7 +54,7 @@ public class SettingsCatalogueTests
     [Fact]
     public void Switch_and_segmented_rows_are_persisted_while_buttons_and_info_are_not()
     {
-        SettingsCatalogue.Rows.Where(r => r.Kind is SettingKind.Switch or SettingKind.Segmented).Should().OnlyContain(r => r.Key != null);
+        SettingsCatalogue.Rows.Where(r => r.Kind is SettingKind.Switch or SettingKind.Segmented or SettingKind.Look).Should().OnlyContain(r => r.Key != null);
         SettingsCatalogue.Rows.Where(r => r.Kind is SettingKind.Button or SettingKind.Info).Should().OnlyContain(r => r.Key == null);
     }
 
@@ -53,6 +62,10 @@ public class SettingsCatalogueTests
     [InlineData("ui.theme", null, "System")]
     [InlineData("ui.theme", "Light", "Light")]
     [InlineData("ui.theme", "Purple", "System")]
+    [InlineData("ui.todayLayout", "SideBySide", "SideBySide")]
+    [InlineData("ui.todayLayout", "timeline", "Classic")]
+    [InlineData("ui.header", "OneRow", "OneRow")]
+    [InlineData("ui.header", "Three", "TwoRows")]
     [InlineData("tracking.minSessionSeconds", "30", "30")]
     [InlineData("tracking.minSessionSeconds", "7", "15")]
     [InlineData("alerts.weekly", "true", "true")]

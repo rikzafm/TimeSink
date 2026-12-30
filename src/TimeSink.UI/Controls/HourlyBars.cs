@@ -12,7 +12,7 @@ namespace TimeSink.UI.Controls;
 /// </summary>
 public sealed class HourlyBars : FrameworkElement
 {
-    private const double MaxUptimeSeconds = 3600.0, LabelBand = 16, Gap = 3;
+    private const double MaxUptimeSeconds = 3600.0, LabelBand = 16;
     private const long MinActivitySeconds = 60;
     private static readonly Brush DefaultTypicalBrush = new SolidColorBrush(Color.FromRgb(0x46, 0x51, 0x4a));
 
@@ -49,6 +49,7 @@ public sealed class HourlyBars : FrameworkElement
     public static readonly DependencyProperty DeviceABrushProperty = Reg<Brush?>(nameof(DeviceABrush));
     public static readonly DependencyProperty DeviceBBrushProperty = Reg<Brush?>(nameof(DeviceBBrush));
 
+    public static readonly DependencyProperty ColumnGapProperty = Reg<double>(nameof(ColumnGap), 3);
     public static readonly DependencyProperty SelectedHourProperty = Reg<int>(nameof(SelectedHour), -1);
     public static readonly DependencyProperty SelectedBrushProperty = Reg<Brush?>(nameof(SelectedBrush));
     public static readonly DependencyProperty HoveredHourProperty = Reg<int>(nameof(HoveredHour), -1);
@@ -58,6 +59,9 @@ public sealed class HourlyBars : FrameworkElement
 
     /// <summary>The outline colour of the selected hour.</summary>
     public Brush? SelectedBrush { get => (Brush?)GetValue(SelectedBrushProperty); set => SetValue(SelectedBrushProperty, value); }
+
+    /// <summary>Space between two hour columns.</summary>
+    public double ColumnGap { get => (double)GetValue(ColumnGapProperty); set => SetValue(ColumnGapProperty, value); }
 
     /// <summary>The hour column outlined as selected, or -1.</summary>
     public int SelectedHour { get => (int)GetValue(SelectedHourProperty); set => SetValue(SelectedHourProperty, value); }
@@ -127,7 +131,7 @@ public sealed class HourlyBars : FrameworkElement
         var plotTop = LabelBand;
         var plotH = Math.Max(1, h - plotTop);
         var col = w / 24.0;
-        var barW = Math.Max(1, col - Gap);
+        var barW = Math.Max(1, col - ColumnGap);
 
         var scale = MaxUptimeSeconds;
 
@@ -200,7 +204,7 @@ public sealed class HourlyBars : FrameworkElement
 
         for (var i = 0; i < 24; i++)
         {
-            var x = i * col + Gap / 2.0;
+            var x = i * col + ColumnGap / 2.0;
             var bucket = hours[i];
             var isFuture = i > nowH;
             var isAsleep = IsHourAsleep(i);

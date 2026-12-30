@@ -27,8 +27,7 @@ public struct PopoverRootView: View {
                 } else if state.showingDailies {
                     DailiesView(state: state)
                 } else {
-                    HeaderView(state: state)
-                    TabBarView(state: state)
+                    HeaderView(state: state, style: state.headerStyle)
 
                     Group {
                         switch state.selectedTab {
@@ -46,7 +45,7 @@ public struct PopoverRootView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                    footer
+                    FooterView(state: state, showsTitle: state.headerStyle == .oneRow)
                 }
             }
 
@@ -61,8 +60,14 @@ public struct PopoverRootView: View {
         .background(ThemeColors.background)
         .font(.system(size: 12).monospacedDigit())
     }
+}
 
-    private var footer: some View {
+struct FooterView: View {
+    @ObservedObject var state: AppState
+    /// The title stands here while the header is one row.
+    let showsTitle: Bool
+
+    var body: some View {
         HStack {
             Button(action: { state.showingAddApp = true }) {
                 Text("+ Add app")
@@ -75,21 +80,12 @@ public struct PopoverRootView: View {
 
             Spacer()
 
-            footerTrailing
+            FooterSyncStatusView(state: state)
         }
         .padding(.horizontal, 14)
         .frame(height: 44)
+        .overlay { if showsTitle { TitleMark().padding(.top, 2) } }
         .topRule()
-    }
-
-    private func muted(_ text: String, size: CGFloat = 12) -> some View {
-        Text(text)
-            .font(.system(size: size))
-            .foregroundColor(ThemeColors.textMuted)
-    }
-
-    private var footerTrailing: some View {
-        FooterSyncStatusView(state: state)
     }
 }
 

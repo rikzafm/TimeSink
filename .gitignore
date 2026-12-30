@@ -1,6 +1,7 @@
 design/*
 !design/mac/
 !design/dailies/
+!design/layouts/
 bin/
 obj/
 artifacts/

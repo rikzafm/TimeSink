@@ -876,7 +876,7 @@ public struct WrappedCardView: View {
         case .coding: podiumCard(eyebrow: "YOUR TOP CODING", title: result.codingTop?.podium.first.map { "\($0.name) saw your commits." } ?? "No coding apps yet.", podium: result.codingTop?.podium ?? [], others: result.codingTop?.others ?? [], emptyMessage: "No coding apps tracked yet. Mark one in Add app.")
         case .productivity: podiumCard(eyebrow: "YOUR TOP PRODUCTIVITY", title: result.productivityTop?.podium.first.map { "\($0.name) drove your focus." } ?? "No productivity apps yet.", podium: result.productivityTop?.podium ?? [], others: result.productivityTop?.others ?? [], emptyMessage: "No productivity apps tracked yet. Mark one in Add app.")
         case .entertainment: podiumCard(eyebrow: "YOUR TOP ENTERTAINMENT", title: result.entertainmentTop?.podium.first.map { "\($0.name) kept you entertained." } ?? "No entertainment apps yet.", podium: result.entertainmentTop?.podium ?? [], others: result.entertainmentTop?.others ?? [], emptyMessage: "No entertainment apps tracked yet. Mark one in Add app.")
-        case .longestSessions: podiumCard(eyebrow: "YOUR LONGEST SESSIONS", title: result.longestSessions?.first.map { "\($0.name) held on the longest." } ?? "No sessions yet.", podium: result.longestSessions ?? [], others: [], emptyMessage: "No sessions tracked yet.")
+        case .longestSessions: podiumCard(eyebrow: "YOUR LONGEST RUNS", title: result.longestSessions?.first.map { "\($0.name) held on the longest." } ?? "No runs yet.", podium: result.longestSessions ?? [], others: [], emptyMessage: "Nothing tracked yet.")
         case .habits: habitsCard
         }
     }

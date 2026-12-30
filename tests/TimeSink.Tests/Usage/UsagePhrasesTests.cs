@@ -202,7 +202,7 @@ public sealed class UsagePhrasesTests
             new(2, "AppB", 100)
         };
         var full = new PanelContent(200, 2, null, null, null, fullApps, fullSessions, []);
-        UsagePhrases.HourSessionSummary(full, Clock).Should().Be("Every session ran c100 → c200 · each app 50%");
+        UsagePhrases.HourSessionSummary(full, Clock).Should().Be("Everything ran c100 → c200 · each app 50%");
 
         // Mixed sessions
         var mixedSessions = new List<BarSession>

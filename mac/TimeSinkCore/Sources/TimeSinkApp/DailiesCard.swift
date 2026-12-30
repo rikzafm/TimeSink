@@ -37,13 +37,14 @@ struct QuestMarker: View {
 
 /// A small chevron, check or sign drawn from the boards' paths.
 struct StrokeMark: View {
-    enum Kind { case right, up, down, check, minus, plus }
+    enum Kind { case left, right, up, down, check, minus, plus }
     let kind: Kind
     var color: Color = ThemeColors.textMuted
 
     var body: some View {
         let (box, points): (CGSize, [CGPoint]) = switch kind {
         case .right: (CGSize(width: 6, height: 9.5), [CGPoint(x: 1.3, y: 1.3), CGPoint(x: 4.7, y: 4.75), CGPoint(x: 1.3, y: 8.2)])
+        case .left: (CGSize(width: 6, height: 9.5), [CGPoint(x: 4.7, y: 1.3), CGPoint(x: 1.3, y: 4.75), CGPoint(x: 4.7, y: 8.2)])
         case .up: (CGSize(width: 12, height: 8), [CGPoint(x: 1.5, y: 6.5), CGPoint(x: 6, y: 2), CGPoint(x: 10.5, y: 6.5)])
         case .down: (CGSize(width: 12, height: 8), [CGPoint(x: 1.5, y: 1.5), CGPoint(x: 6, y: 6), CGPoint(x: 10.5, y: 1.5)])
         case .check: (CGSize(width: 10, height: 10), [CGPoint(x: 1.7, y: 5.4), CGPoint(x: 4, y: 7.7), CGPoint(x: 8.3, y: 2.9)])
@@ -53,7 +54,7 @@ struct StrokeMark: View {
             p.addLines(points)
             if kind == .plus { p.addLines([CGPoint(x: 6, y: 2), CGPoint(x: 6, y: 10)]) }
         }
-            .stroke(color, style: StrokeStyle(lineWidth: kind == .right ? 1.5 : 1.7, lineCap: .round, lineJoin: .round))
+            .stroke(color, style: StrokeStyle(lineWidth: kind == .right || kind == .left ? 1.5 : 1.7, lineCap: .round, lineJoin: .round))
             .frame(width: box.width, height: box.height)
             .accessibilityHidden(true)
     }
@@ -118,10 +119,7 @@ struct DailiesCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 title(allDone ? DailyText.allDone(dailies.count) : DailyText.left(count: dailies.left.count),
-                      note: allDone ? "Next reset \(Formatters.clock12(next))"
-                          : urgent ? "Resets in \(ResetTime.countdown(next - now))"
-                          : folded ? "Next reset in \(ResetTime.countdown(next - now))"
-                          : "\(dailies.done.count) of \(dailies.count) done",
+                      timer: ResetTime.timer(next - now),
                       urgent: urgent, allDone: allDone)
                 if !allDone { foldButton(folded) }
             }
@@ -138,7 +136,7 @@ struct DailiesCard: View {
         .accessibilityLabel("Dailies")
     }
 
-    private func title(_ text: String, note: String, urgent: Bool, allDone: Bool) -> some View {
+    private func title(_ text: String, timer: String, urgent: Bool, allDone: Bool) -> some View {
         Button(action: { state.openDailies() }) {
             HStack(spacing: 8) {
                 QuestMarker(allDone: allDone)
@@ -147,9 +145,10 @@ struct DailiesCard: View {
                     .foregroundColor(ThemeColors.textPrimary)
                 StrokeMark(kind: .right)
                 Spacer(minLength: 4)
-                Text(note)
-                    .font(.system(size: 11))
-                    .foregroundColor(urgent ? ThemeColors.warning : ThemeColors.textMuted)
+                Text(timer)
+                    .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                    .foregroundColor(urgent ? ThemeColors.warning : ThemeColors.textDim)
+                    .help("Time to the next reset")
             }
             .lineLimit(1)
             .frame(height: 24)
@@ -157,7 +156,7 @@ struct DailiesCard: View {
         }
         .buttonStyle(.plain)
         .clickableCursor()
-        .accessibilityLabel("\(text), \(note)")
+        .accessibilityLabel(text)
         .accessibilityHint("Opens the Dailies screen")
     }
 

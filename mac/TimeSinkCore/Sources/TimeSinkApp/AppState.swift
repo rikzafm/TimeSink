@@ -99,6 +99,13 @@ public final class AppState: ObservableObject {
     @Published public var theme: String = "System"
     @Published public var accent: String = "Lime"
     @Published public var appIcon: String = IconCatalogue.defaultId
+    @Published public var todayLayout: TodayLayout = .classic
+    @Published public var headerStyle: HeaderStyle = .twoRows
+    @Published public var todayChartOpen: Bool = false
+    /// The preview page that is open over Settings.
+    @Published public var lookPicker: LookSetting?
+    /// The popover is on screen: what moves by itself may move.
+    @Published public private(set) var popoverIsOpen: Bool = false
     @Published public var showMenuBarTime: Bool = false
     @Published public var backupMode: String = "Daily"
     @Published public var showingAppIconPicker: Bool = false
@@ -316,6 +323,7 @@ public final class AppState: ObservableObject {
 
     public func startLiveUpdates() {
         guard liveTimer == nil else { return }
+        popoverIsOpen = true
         liveNowUtc = Int64(Date().timeIntervalSince1970)
         liveTickCount = 0
         onReadNotificationAccess?()
@@ -345,12 +353,14 @@ public final class AppState: ObservableObject {
         liveTimer?.invalidate()
         liveTimer = nil
         liveTickCount = 0
+        popoverIsOpen = false
     }
 
-    public func refresh() {
+    /// - Parameter tab: Reads another tab's data than the one that is open (the preview page shows Today over any tab).
+    public func refresh(_ tab: AppTab? = nil) {
         let ctx = makeUsageContext()
         do {
-            switch selectedTab {
+            switch tab ?? selectedTab {
             case .today:
                 if daysBack > 0 {
                     let cal = Calendar.current
@@ -630,6 +640,10 @@ public final class AppState: ObservableObject {
             let storedIcon = try? db.scalarText("SELECT value FROM settings WHERE key = '\(SettingKeys.appIcon)';")
             self.appIcon = IconCatalogue.resolve(storedIcon)
 
+            self.todayLayout = TodayLayout.parse(try? db.scalarText("SELECT value FROM settings WHERE key = '\(SettingKeys.todayLayout)';"))
+            self.headerStyle = HeaderStyle.parse(try? db.scalarText("SELECT value FROM settings WHERE key = '\(SettingKeys.header)';"))
+            self.todayChartOpen = (try? db.scalarText("SELECT value FROM settings WHERE key = '\(SettingKeys.todayChartOpen)';")) == "true"
+
             if let bm = try? db.scalarText("SELECT value FROM settings WHERE key = '\(SettingKeys.backupMode)';") {
                 self.backupMode = bm
             }
@@ -654,6 +668,23 @@ public final class AppState: ObservableObject {
         try? db.exec("INSERT INTO settings (key, value) VALUES ('\(SettingKeys.appIcon)', '\(resolved)') ON CONFLICT(key) DO UPDATE SET value = excluded.value;")
         onAppIconChanged?(resolved)
         objectWillChange.send()
+    }
+
+    /// Applies what the preview page shows.
+    public func setLook(layout: TodayLayout, header: HeaderStyle) {
+        todayLayout = layout
+        headerStyle = header
+        store(SettingKeys.todayLayout, layout.rawValue)
+        store(SettingKeys.header, header.rawValue)
+    }
+
+    public func setTodayChartOpen(_ open: Bool) {
+        todayChartOpen = open
+        store(SettingKeys.todayChartOpen, open ? "true" : "false")
+    }
+
+    private func store(_ key: String, _ value: String) {
+        try? db.exec("INSERT INTO settings (key, value) VALUES ('\(key)', '\(value)') ON CONFLICT(key) DO UPDATE SET value = excluded.value;")
     }
 
     public func setWeekStart(_ val: String) {
@@ -1057,7 +1088,7 @@ public final class AppState: ObservableObject {
             loadDeviceInfo()
             loadSettings()
             refresh()
-            return "Merged \(result.sessionsAdded) sessions (\(result.sessionsSkipped) already existed) and \(result.appsAdded) apps."
+            return "Merged \(result.sessionsAdded) runs (\(result.sessionsSkipped) already existed) and \(result.appsAdded) apps."
         }
     }
 
@@ -1177,6 +1208,10 @@ extension AppState {
         // 2. Inner sheets and modals
         if showingKeyboardGuide {
             showingKeyboardGuide = false
+            return
+        }
+        if lookPicker != nil {
+            lookPicker = nil
             return
         }
         if showingAppIconPicker {
@@ -1325,7 +1360,7 @@ extension AppState {
 
     /// The Settings page itself is on top, not one of its sub-screens or sheets.
     public var showsSettingsPage: Bool {
-        showingSettings && !showingDevicesSync && !showingAppIconPicker && !showingKeyboardGuide && !showingRestoreSheet &&
+        showingSettings && !showingDevicesSync && !showingAppIconPicker && lookPicker == nil && !showingKeyboardGuide && !showingRestoreSheet &&
         !showingExportSheet && !showingDeleteAllSheet && !showingRenameMacSheet && todayEditingAppId == nil
     }
 
@@ -1375,7 +1410,7 @@ extension AppState {
 
     public var isDrilldownOrOverlay: Bool {
         showingSettings || showingAddApp || selectedAppDetailId != nil || showingKeyboardGuide ||
-        showingDevicesSync || showingAppIconPicker || showingRestoreSheet ||
+        showingDevicesSync || showingAppIconPicker || lookPicker != nil || showingRestoreSheet ||
         showingExportSheet || showingDeleteAllSheet || showingRenameMacSheet ||
         addAppEditingAppId != nil || todayEditingAppId != nil || appSettingsShowingMerge ||
         appSettingsShowingClearConfirm || appSettingsShowingStopConfirm ||

@@ -130,7 +130,7 @@ public sealed class DetailPanel : Border
         var rightStack = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
         if (sessionCount > 0)
         {
-            var badgeText = Text($"{sessionCount} {(sessionCount == 1 ? "session" : "sessions")}", "Brush.TextMuted", "Double.FontSize.Small");
+            var badgeText = Text($"{sessionCount} {(sessionCount == 1 ? "run" : "runs")}", "Brush.TextMuted", "Double.FontSize.Small");
             badgeText.VerticalAlignment = VerticalAlignment.Center;
             badgeText.Margin = new Thickness(0, 0, 10, 0);
             rightStack.Children.Add(badgeText);

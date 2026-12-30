@@ -13,8 +13,8 @@ namespace TimeSink.UI.Controls;
 /// </summary>
 public sealed class DayNav : Grid
 {
-    private readonly TextBlock _prev = Glyph("◂");
-    private readonly TextBlock _next = Glyph("▸");
+    private readonly Border _prev = Arrow("M5.5 1.5l-4 4 4 4", "Previous day");
+    private readonly Border _next = Arrow("M1.5 1.5l4 4-4 4", "Next day");
     private readonly TextBlock _caption = new() { Cursor = System.Windows.Input.Cursors.Hand, VerticalAlignment = VerticalAlignment.Center };
     private readonly Popup _popup = new() { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Bottom };
     private readonly Border _popupBody = new() { Width = 252, Padding = new Thickness(8) };
@@ -34,19 +34,21 @@ public sealed class DayNav : Grid
     {
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        ColumnDefinitions.Add(new ColumnDefinition());
+        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        // The caption keeps its original spot; ◂ hangs in the page margin to its left, ▸ hugs its end.
-        _prev.HorizontalAlignment = HorizontalAlignment.Left;
-        _prev.Margin = new Thickness(-15, 0, 0, 0);
-        _next.Margin = new Thickness(4, 0, 0, 0);
-        _caption.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+        // The arrow's glyph lines up with the total below it; its hit area reaches into the page margin.
+        HorizontalAlignment = HorizontalAlignment.Left;
+        _prev.Margin = new Thickness(-7, -4, 0, -4);
+        _next.Margin = new Thickness(1, -4, 0, -4);
+        _caption.ToolTip = "Pick a day";
+        _caption.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextSoft");
         _caption.SetResourceReference(TextBlock.FontFamilyProperty, "FontFamily.Ui");
         _caption.SetResourceReference(TextBlock.FontSizeProperty, "Double.FontSize.Body");
         _caption.MouseEnter += (_, _) => _caption.TextDecorations = TextDecorations.Underline;
         _caption.MouseLeave += (_, _) => _caption.TextDecorations = null;
         _caption.MouseLeftButtonUp += (_, _) => OpenPicker(_caption);
-        SetColumn(_next, 1);
+        SetColumn(_caption, 1);
+        SetColumn(_next, 2);
         Children.Add(_caption);
         Children.Add(_next);
         Children.Add(_prev);
@@ -67,25 +69,30 @@ public sealed class DayNav : Grid
         _months = new PeriodNavigator(PeriodUnit.Month, first, today);
         _selected = selected;
         SetEnabled(_prev, _days.CanPrev(selected));
-        SetEnabled(_next, _days.CanNext(selected));
+        _next.Visibility = _days.CanNext(selected) ? Visibility.Visible : Visibility.Collapsed; // today has no later day to go to
     }
 
-    private static void SetEnabled(TextBlock glyph, bool on)
+    private static void SetEnabled(Border arrow, bool on)
     {
-        glyph.IsEnabled = on;
-        glyph.Opacity = on ? 1 : 0.35;
-        glyph.Cursor = on ? System.Windows.Input.Cursors.Hand : System.Windows.Input.Cursors.Arrow;
+        arrow.IsEnabled = on;
+        arrow.Opacity = on ? 1 : 0.35;
+        arrow.Cursor = on ? System.Windows.Input.Cursors.Hand : System.Windows.Input.Cursors.Arrow;
     }
 
-    private static TextBlock Glyph(string text)
+    private static Border Arrow(string data, string name)
     {
-        var g = new TextBlock { Text = text, Padding = new Thickness(3, 0, 3, 0), VerticalAlignment = VerticalAlignment.Center, Background = System.Windows.Media.Brushes.Transparent };
-        g.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-        g.SetResourceReference(TextBlock.FontFamilyProperty, "FontFamily.Ui");
-        g.SetResourceReference(TextBlock.FontSizeProperty, "Double.FontSize.Body");
-        g.MouseEnter += (_, _) => { if (g.IsEnabled) g.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text"); };
-        g.MouseLeave += (_, _) => g.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-        return g;
+        var glyph = new System.Windows.Shapes.Path
+        {
+            Data = System.Windows.Media.Geometry.Parse(data), Width = 7, Height = 11, StrokeThickness = 1.6,
+            StrokeStartLineCap = System.Windows.Media.PenLineCap.Round, StrokeEndLineCap = System.Windows.Media.PenLineCap.Round, StrokeLineJoin = System.Windows.Media.PenLineJoin.Round,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        };
+        glyph.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Brush.TextMuted");
+        var arrow = new Border { Width = 22, Height = 25, Child = glyph, Background = System.Windows.Media.Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand, ToolTip = name };
+        System.Windows.Automation.AutomationProperties.SetName(arrow, name);
+        arrow.MouseEnter += (_, _) => glyph.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Brush.Text");
+        arrow.MouseLeave += (_, _) => glyph.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Brush.TextMuted");
+        return arrow;
     }
 
     private void Choose(DateOnly d)

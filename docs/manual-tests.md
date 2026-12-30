@@ -128,3 +128,14 @@ Reference: `.scratch/gacha-dailies/spec.md`, ticket 10. Use two real games and a
 | [ ] | Dailies off on one computer | No card, no reminder and no second tooltip line there; the other is unchanged. | | | |
 | [ ] | Sync off | Each computer goes by its own Sessions. The lines that name the other computer are gone from Settings. | | | |
 | [ ] | Explorer restarted (PC) | The tooltip's second line is still there. | | n/a | |
+
+## Layouts and header (decisions 219 to 222)
+
+| Done | Check | Expected | PC | Mac | Date |
+|---|---|---|---|---|---|
+| [ ] | Settings > Today layout | Each option changes the preview at once and nothing else. Back leaves Today as it was; Apply changes it, also after closing and opening the flyout. | | | |
+| [ ] | Settings > Header | The same. With One row the title stands in the footer on every tab. | | | |
+| [ ] | Every layout, both device settings | No text cut off or overlapping, also with long device names and a 12-hour clock. | | | |
+| [ ] | Timeline | The arrow opens and closes the hourly chart and is remembered. Clicking an hour on the slim bar opens its details. | | | |
+| [ ] | Running pill | The dot blinks while the flyout is open, and stands still with animation effects (Windows) or Reduce Motion (macOS) set to stop them. | | | |
+| [ ] | Dailies card | Counts down every second, also in the last hour (warning colour), and starts again after a reset. | | | |

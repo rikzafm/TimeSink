@@ -102,24 +102,22 @@ public sealed class DailiesCardTests : IDisposable
     private static readonly Lazy<Theme> Themes = new(() => new ThemeLoader(new FolderThemeSource(Path.Combine(AppContext.BaseDirectory, "themes"))).Load("pulse-dark"));
 
     [Theory]
-    [InlineData(2, 2, "2 dailies left", "2 of 4 done", "Next reset in 6h 18m")]
-    [InlineData(1, 0, "1 daily left", "0 of 1 done", "Next reset in 6h 18m")]
-    [InlineData(0, 4, "All 4 dailies done", "Next reset 02:00", "Next reset 02:00")]
-    [InlineData(0, 1, "1 daily done", "Next reset 02:00", "Next reset 02:00")]
-    public void The_header_says_how_many_are_left_and_how_long(int left, int done, string title, string open, string folded)
+    [InlineData(2, 2, "2 dailies left")]
+    [InlineData(1, 0, "1 daily left")]
+    [InlineData(0, 4, "All 4 dailies done")]
+    [InlineData(0, 1, "1 daily done")]
+    public void The_header_says_how_many_are_left_and_counts_down_to_the_next_reset(int left, int done, string title)
     {
         var d = Of(left, done);
         Text(DailyPhrases.Headline(d)).Should().Be(title);
-        Text(DailyPhrases.Note(d, false, T, Clock)).Should().Be(open);
-        Text(DailyPhrases.Note(d, true, T, Clock)).Should().Be(folded);
+        DailyPhrases.Timer(d, T).Should().Be("06:17:46");
+        DailyPhrases.Timer(d, T + 1).Should().Be("06:17:45");
     }
 
     [Fact]
-    public void In_the_last_hour_the_header_counts_down_folded_or_not()
+    public void The_last_hour_is_urgent()
     {
-        var d = Of(1, 3, reset: T + 48 * 60);
-        Text(DailyPhrases.Note(d, false, T, Clock)).Should().Be("Resets in 48m");
-        Text(DailyPhrases.Note(d, true, T, Clock)).Should().Be("Resets in 48m");
+        DailyPhrases.Timer(Of(1, 3, reset: T + 48 * 60 + 5), T).Should().Be("00:48:05");
         DailyPhrases.IsUrgent(Daily(reset: T + 3599), T).Should().BeTrue();
         DailyPhrases.IsUrgent(Daily(reset: T + 3600), T).Should().BeFalse();
         DailyPhrases.IsUrgent(Daily(done: true, reset: T + 60), T).Should().BeFalse();

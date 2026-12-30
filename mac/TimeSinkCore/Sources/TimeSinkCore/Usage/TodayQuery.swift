@@ -157,6 +157,9 @@ public struct TodayResult: Sendable, Equatable {
     public let gamesOnly: Bool
     public let deviceUptimes: [String: DeviceUptime]?
     public let onBothSeconds: Int64
+    /// When each device was on, and when any of them was.
+    public let deviceIntervals: [String: [UptimeInterval]]
+    public let uptimeIntervals: [UptimeInterval]
 
     public init(
         date: String,
@@ -178,7 +181,9 @@ public struct TodayResult: Sendable, Equatable {
         firstTrackedDay: String?,
         gamesOnly: Bool,
         deviceUptimes: [String: DeviceUptime]?,
-        onBothSeconds: Int64
+        onBothSeconds: Int64,
+        deviceIntervals: [String: [UptimeInterval]] = [:],
+        uptimeIntervals: [UptimeInterval] = []
     ) {
         self.date = date
         self.dayStartUtc = dayStartUtc
@@ -200,6 +205,8 @@ public struct TodayResult: Sendable, Equatable {
         self.gamesOnly = gamesOnly
         self.deviceUptimes = deviceUptimes
         self.onBothSeconds = onBothSeconds
+        self.deviceIntervals = deviceIntervals
+        self.uptimeIntervals = uptimeIntervals
     }
 
     public var canPrev: Bool {
@@ -599,7 +606,9 @@ public enum TodayQuery {
             firstTrackedDay: start.firstDay,
             gamesOnly: gamesOnly,
             deviceUptimes: devUptimes.isEmpty ? nil : devUptimes,
-            onBothSeconds: onBoth
+            onBothSeconds: onBoth,
+            deviceIntervals: breakdown.deviceIntervals,
+            uptimeIntervals: breakdown.unionIntervals
         )
     }
 }

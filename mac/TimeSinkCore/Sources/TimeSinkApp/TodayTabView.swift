@@ -15,9 +15,16 @@ public struct TodayTabView: View {
         let x: CGFloat
     }
 
-    public init(state: AppState) {
+    /// Shown small on the Settings page in this layout; nil for the real tab.
+    private let previewing: TodayLayout?
+
+    public init(state: AppState, previewing: TodayLayout? = nil) {
         self.state = state
+        self.previewing = previewing
     }
+
+    private var layout: TodayLayout { previewing ?? state.todayLayout }
+    private var chartOpen: Bool { previewing == nil && state.todayChartOpen }
 
     private var isLive: Bool { state.daysBack == 0 }
     private var effectiveNowUtc: Int64 {
@@ -26,7 +33,7 @@ public struct TodayTabView: View {
 
     private var formattedDateString: String {
         let df = DateFormatter()
-        df.dateFormat = "EEEE, d MMM"
+        df.dateFormat = "EEE, d MMM"
         let date = Calendar.current.date(byAdding: .day, value: -state.daysBack, to: Date()) ?? Date()
         return df.string(from: date)
     }
@@ -35,10 +42,7 @@ public struct TodayTabView: View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 8) {
                 if let result = state.todayResult {
-                    headline(result)
-                    if state.showsDeviceSplit { deviceRow(result) }
-                    HourlyChartView(state: state, result: result, selectedHour: $selectedHour)
-                    if !state.showsDeviceSplit { tiles(result) }
+                    head(result)
                     if isLive && state.reminderSettings.enabled {
                         if state.dailies.count > 0 { DailiesCard(state: state) }
                         if !state.gamesToSetUp.isEmpty { DailiesSetupCard(state: state, games: state.gamesToSetUp) }
@@ -57,71 +61,310 @@ public struct TodayTabView: View {
         }
     }
 
-    private func headline(_ result: TodayResult) -> some View {
-        let uptime = result.uptimeAt(effectiveNowUtc, live: isLive)
-        return HStack(alignment: .bottom) {
+    // MARK: - The top of the page, in its four arrangements
+
+    @ViewBuilder
+    private func head(_ result: TodayResult) -> some View {
+        switch layout {
+        case .classic:
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 10) {
-                    PeriodArrow(left: true, enabled: result.canPrev, iconSize: 8) {
-                        state.previousDay()
-                    }
-                    Text(formattedDateString)
-                        .font(.system(size: 11))
-                        .foregroundColor(ThemeColors.textMuted)
-                    PeriodArrow(left: false, enabled: state.daysBack > 0, iconSize: 8) {
-                        state.nextDay()
-                    }
+                dateSwitcher(result)
+                HStack {
+                    total(result, size: 34).frame(height: 40)
+                    Spacer(minLength: 8)
+                    runningPill(result)
                 }
-
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(Formatters.paddedHM(uptime))
-                        .font(.system(size: 34, weight: .bold))
-                        .tracking(-0.8)
-                        .foregroundColor(ThemeColors.accent)
-                    Text("\(uptime % 60)s")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(ThemeColors.textMuted)
-                }
-                .frame(height: 40)
             }
+            if state.showsDeviceSplit { deviceRow(result) }
+            HourlyChartView(state: state, result: result, selectedHour: $selectedHour)
+            if !state.showsDeviceSplit { tiles(result) }
 
-            Spacer()
-
-            if result.runningCount > 0 {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(ThemeColors.accent)
-                        .frame(width: 7, height: 7)
-                        .background(Circle().fill(ThemeColors.greenLow).frame(width: 13, height: 13))
-                    Text(state.deviceScope == .all ? "\(result.runningCount) running · \(state.deviceADisplayName())" : "\(result.runningCount) running")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(ThemeColors.textPrimary)
+        case .tidy:
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    dateSwitcher(result)
+                    Spacer(minLength: 8)
+                    runningPill(result)
                 }
-                .padding(.horizontal, 10)
-                .frame(height: state.deviceScope == .all ? 22 : 24)
-                .card(radius: 12)
-                .padding(.bottom, state.deviceScope == .all ? 4 : 6)
+                .frame(height: 24)
+                HStack {
+                    total(result, size: 30)
+                    Spacer(minLength: 8)
+                    if state.showsDeviceSplit { onBoth(result) } else { vsYesterday(result) }
+                }
+                .frame(height: 38)
+                .padding(.bottom, 4)
+                chart(result, bars: 36, gap: 3)
+                DayAxisView().padding(.top, 2)
+                HStack {
+                    if state.showsDeviceSplit { devices(result) } else { facts(result) }
+                    Spacer(minLength: 8)
+                    asleepKey(result)
+                }
+                .frame(height: 18)
+                .padding(.top, 6)
             }
+            .padding(.bottom, 4)
+            hourDetail(result)
+
+        case .sideBySide:
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        dateSwitcher(result)
+                        total(result, size: 30).frame(height: 36).padding(.top, 1)
+                        Group { if state.showsDeviceSplit { onBoth(result) } else { vsYesterday(result) } }.frame(height: 17)
+                    }
+                    .frame(minWidth: 154, alignment: .leading)
+                    .fixedSize(horizontal: true, vertical: false)
+                    VStack(spacing: 0) {
+                        chart(result, bars: 40, gap: 2)
+                        DayAxisView()
+                    }
+                }
+                HStack {
+                    if state.showsDeviceSplit { devices(result) } else { facts(result) }
+                    Spacer(minLength: 8)
+                    runningPill(result)
+                }
+                .frame(height: 24)
+            }
+            .padding(.bottom, 4)
+            hourDetail(result)
+
+        case .timeline:
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 0) {
+                    total(result, size: 28)
+                    Spacer(minLength: 8)
+                    runningPill(result)
+                    chartButton
+                }
+                .frame(height: 34)
+                HStack {
+                    dateSwitcher(result)
+                    Spacer(minLength: 8)
+                    if state.showsDeviceSplit { devices(result) } else { vsYesterday(result) }
+                }
+                .frame(height: 17)
+                .padding(.top, 2)
+                .padding(.bottom, 9)
+                if chartOpen {
+                    chart(result, bars: 36, gap: 3)
+                    DayAxisView().padding(.top, 2)
+                    HStack {
+                        if state.showsDeviceSplit { onBoth(result) } else { facts(result) }
+                        Spacer(minLength: 8)
+                        asleepKey(result)
+                    }
+                    .frame(height: 18)
+                    .padding(.top, 6)
+                } else {
+                    slimBars(result)
+                }
+            }
+            .padding(.bottom, 2)
+            hourDetail(result)
         }
     }
 
-    private func deviceRow(_ result: TodayResult) -> some View {
+    private func dateSwitcher(_ result: TodayResult) -> some View {
+        HStack(spacing: 0) {
+            dayArrow(.left, "Previous day", enabled: result.canPrev) { state.previousDay() }
+            Text(formattedDateString)
+                .font(.system(size: 13))
+                .foregroundColor(ThemeColors.textDim)
+                .fixedSize()
+            // Today has no later day to go to
+            if state.daysBack > 0 { dayArrow(.right, "Next day", enabled: true) { state.nextDay() } }
+        }
+        .padding(.leading, -6)
+        .frame(height: 17)
+    }
+
+    private func dayArrow(_ kind: StrokeMark.Kind, _ name: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            StrokeMark(kind: kind)
+                .frame(width: 20, height: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.35)
+        .clickableCursor(enabled)
+        .help(name)
+        .accessibilityLabel(name)
+    }
+
+    private func total(_ result: TodayResult, size: CGFloat) -> some View {
+        let uptime = result.uptimeAt(effectiveNowUtc, live: isLive)
+        return HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(Formatters.paddedHM(uptime))
+                .font(.system(size: size, weight: .bold))
+                .tracking(-0.8)
+                .foregroundColor(ThemeColors.accent)
+            Text("\(uptime % 60)s")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(ThemeColors.textMuted)
+        }
+        .fixedSize()
+        .help(state.showsDeviceSplit ? "Time any device was on" : "Mac uptime")
+    }
+
+    @ViewBuilder
+    private func runningPill(_ result: TodayResult) -> some View {
+        if result.runningCount > 0 {
+            HStack(spacing: 9) {
+                RunningDot(moving: isLive && state.popoverIsOpen)
+                Text(state.deviceScope == .all ? "\(result.runningCount) running · \(state.deviceADisplayName())" : "\(result.runningCount) running")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(ThemeColors.textPrimary)
+                    .lineLimit(1)
+            }
+            .padding(.leading, 13)
+            .padding(.trailing, 10)
+            .frame(height: 24)
+            .card(radius: 12)
+        }
+    }
+
+    private var chartButton: some View {
+        let name = chartOpen ? "Hide the hourly chart" : "Show the hourly chart"
+        return Button(action: { withAnimation(.easeInOut(duration: 0.18)) { state.setTodayChartOpen(!state.todayChartOpen) } }) {
+            StrokeMark(kind: chartOpen ? .up : .down, color: ThemeColors.textDim)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .clickableCursor()
+        .help(name)
+        .accessibilityLabel(name)
+        .padding(.leading, 6)
+        .padding(.trailing, -8)
+    }
+
+    private func chart(_ result: TodayResult, bars: CGFloat, gap: CGFloat) -> some View {
+        HourlyChartView(state: state, result: result, selectedHour: $selectedHour, style: .bare(bars: bars, gap: gap))
+    }
+
+    /// The picked hour's details. The boxed chart has its own.
+    private func hourDetail(_ result: TodayResult) -> some View {
+        HourlyChartView(state: state, result: result, selectedHour: $selectedHour, style: .detail)
+    }
+
+    private func asleepKey(_ result: TodayResult) -> some View {
+        HourlyChartView(state: state, result: result).asleepKey(state.showsDeviceSplit ? "Asleep" : "Mac asleep")
+            .font(.system(size: 10))
+            .foregroundColor(ThemeColors.textMuted)
+            .fixedSize()
+    }
+
+    private func vsYesterday(_ result: TodayResult) -> some View {
+        let delta = result.uptimeVsYesterdaySeconds
+        return Button(action: { if result.canPrev { state.previousDay() } }) {
+            (Text("\(delta >= 0 ? "+" : "-")\(Formatters.paddedHM(abs(delta)))").fontWeight(.semibold).foregroundColor(delta >= 0 ? ThemeColors.accent : ThemeColors.warning)
+                + Text(" vs yesterday").foregroundColor(ThemeColors.textMuted))
+                .font(.system(size: 11))
+                .fixedSize()
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!result.canPrev)
+        .clickableCursor(result.canPrev)
+        .help("Show the previous day")
+    }
+
+    @ViewBuilder
+    private func onBoth(_ result: TodayResult) -> some View {
+        if result.onBothSeconds > 0 {
+            Text("\(Formatters.paddedHM(result.onBothSeconds)) on both")
+                .font(.system(size: 11))
+                .foregroundColor(ThemeColors.textMuted)
+                .fixedSize()
+        }
+    }
+
+    /// The tiles as one line: first app and longest run.
+    private func facts(_ result: TodayResult) -> some View {
+        HStack(spacing: 18) {
+            fact("First app", result.firstApp.map { Formatters.clock12($0.startUtc) } ?? "—", icon: nil, appId: result.firstApp?.appId)
+            fact("Longest", result.longestSession.map { Formatters.paddedHM($0.seconds) } ?? "—", icon: result.longestSession?.appId, appId: result.longestSession?.appId)
+        }
+    }
+
+    private func fact(_ name: String, _ value: String, icon: Int64?, appId: Int64?) -> some View {
+        Button(action: { withAnimation(.easeInOut(duration: 0.18)) { state.todayExpandedAppId = appId } }) {
+            HStack(spacing: 6) {
+                Text(name).font(.system(size: 11)).foregroundColor(ThemeColors.textMuted)
+                if let icon, let png = state.iconCache.getCachedIcon(forAppId: icon), let image = NSImage(data: png) {
+                    Image(nsImage: image).resizable().interpolation(.high).frame(width: 14, height: 14)
+                }
+                Text(value).font(.system(size: 13, weight: .semibold)).foregroundColor(ThemeColors.textPrimary)
+            }
+            .fixedSize()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(appId == nil)
+        .clickableCursor(appId != nil)
+        .help(name == "Longest" ? "Jump to the app with the longest run" : "Jump to the app you opened first")
+    }
+
+    /// "● Mac 7h 05m  ■ PC 2h 10m · off 5:00 am": the colours of the bars, so no legend is needed.
+    private func devices(_ result: TodayResult) -> some View {
+        let text = deviceTexts(result)
+        return HStack(spacing: 12) {
+            HStack(spacing: 5) { DeviceMarker(isLocal: true, size: 7); Text(text.local) }
+            HStack(spacing: 5) { RoundedRectangle(cornerRadius: 2).fill(ThemeColors.deviceB).frame(width: 7, height: 7); Text(text.other) }
+        }
+        .font(.system(size: 11))
+        .foregroundColor(ThemeColors.textDim)
+        .lineLimit(1)
+    }
+
+    /// The Timeline layout's bars: this Mac over the other device, and the hours with the time now among them.
+    private func slimBars(_ result: TodayResult) -> some View {
+        let split = state.showsDeviceSplit && result.deviceIntervals.contains { !state.isLocalDevice($0.key) }
+        let now = effectiveNowUtc
+        let grows = isLive && !result.gamesOnly
+        func at(_ utc: Int64) -> Double { min(1, max(0, Double(utc - result.dayStartUtc) / Double(max(1, result.dayEndUtc - result.dayStartUtc)))) }
+        func spans(_ on: [UptimeInterval], growing: Bool) -> [ClosedRange<Double>] {
+            on.map { at($0.startUtc)...max(at($0.startUtc), at(growing && $0.endUtc >= result.nowUtc ? max($0.endUtc, now) : $0.endUtc)) }
+        }
+        func naps(_ of: (String) -> Bool) -> [ClosedRange<Double>] {
+            result.sleepBands.filter { of($0.deviceId ?? "") }.map { at($0.startUtc)...max(at($0.startUtc), at($0.endUtc)) }
+        }
+        let local = split ? result.deviceIntervals.filter { state.isLocalDevice($0.key) }.flatMap(\.value) : result.uptimeIntervals
+        let other = result.deviceIntervals.filter { !state.isLocalDevice($0.key) }.flatMap(\.value)
+        let hourStart = isLive ? floor(at(now) * 24) / 24 : 1
+        let tip = HourlyChartView(state: state, result: result).tooltipText
+        return VStack(spacing: 2) {
+            DayTimelineView(on: spans(local, growing: grows), asleep: naps { !split || state.isLocalDevice($0) }, nowFrom: hourStart,
+                            color: Tokens.ramp[3], nowColor: ThemeColors.accent, height: split ? 4 : 8, selectedHour: $selectedHour, tip: tip)
+            if split {
+                DayTimelineView(on: spans(other, growing: false), asleep: naps { !state.isLocalDevice($0) }, nowFrom: 1,
+                                color: ThemeColors.deviceB, nowColor: ThemeColors.deviceB, height: 4, selectedHour: $selectedHour, tip: tip)
+            }
+            DayAxisView(now: isLive ? (at(now), Formatters.clock12(now)) : nil)
+                .padding(.top, 1)
+        }
+    }
+
+    private func deviceTexts(_ result: TodayResult) -> (local: String, other: String) {
         let elapsed = isLive ? result.elapsedAt(effectiveNowUtc) : 0
         let uptimes = result.deviceUptimes ?? [:]
         let local = uptimes.first { state.isLocalDevice($0.key) }?.value
         let remote = uptimes.first { !state.isLocalDevice($0.key) }
-        let localName = state.deviceADisplayName()
-        let remoteName = state.deviceDisplayName(remote?.key)
-        let localUptime = (local?.uptimeSeconds ?? 0) + elapsed
-        var remoteText = "\(remoteName) \(Formatters.paddedHM(remote?.value.uptimeSeconds ?? 0))"
+        var other = "\(state.deviceDisplayName(remote?.key)) \(Formatters.paddedHM(remote?.value.uptimeSeconds ?? 0))"
         if let pc = remote?.value, !pc.isLive, let last = pc.lastActiveUtc {
-            remoteText += " · off \(Formatters.formatClock(utcSeconds: last))"
+            other += " · off \(Formatters.formatClock(utcSeconds: last))"
         }
-        return DeviceLegend(
-            mac: "\(localName) \(Formatters.paddedHM(localUptime))",
-            pc: remoteText,
-            both: "\(Formatters.paddedHM(result.onBothSeconds)) on both"
-        )
+        return ("\(state.deviceADisplayName()) \(Formatters.paddedHM((local?.uptimeSeconds ?? 0) + elapsed))", other)
+    }
+
+    private func deviceRow(_ result: TodayResult) -> some View {
+        let text = deviceTexts(result)
+        return DeviceLegend(mac: text.local, pc: text.other, both: "\(Formatters.paddedHM(result.onBothSeconds)) on both")
     }
 
     private func tiles(_ result: TodayResult) -> some View {
@@ -197,16 +440,16 @@ public struct TodayTabView: View {
         if row.isRunning, let since = row.runningSinceUtc {
             let devName = state.deviceADisplayName()
             let where_ = state.deviceScope == .all ? "Running on \(devName)" : "Running"
-            return "\(where_) · \(Formatters.paddedHM(max(0, effectiveNowUtc - since))) session"
+            return "\(where_) · \(Formatters.paddedHM(max(0, effectiveNowUtc - since)))"
         }
         if let remote = remoteRunningSession(row) {
             let devName = state.deviceBDisplayName()
-            return "Running on \(devName) · \(Formatters.paddedHM(max(0, effectiveNowUtc - remote.startUtc))) session"
+            return "Running on \(devName) · \(Formatters.paddedHM(max(0, effectiveNowUtc - remote.startUtc)))"
         }
         if let closed = row.lastClosedUtc {
             return "Closed \(Formatters.clock12(closed))"
         }
-        return "\(row.sessions.count) session\(row.sessions.count == 1 ? "" : "s")"
+        return "\(row.sessions.count) run\(row.sessions.count == 1 ? "" : "s")"
     }
 
     private func isExpanded(_ row: TodayAppRow, result: TodayResult) -> Bool {

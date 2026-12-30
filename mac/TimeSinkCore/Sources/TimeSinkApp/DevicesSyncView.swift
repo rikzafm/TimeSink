@@ -470,7 +470,7 @@ public struct DevicesSyncView: View {
                     }
 
                     // 4. Footnote
-                    Text("Each device writes only its own file in the folder and reads the others, so nothing can overwrite anything. Only app names and session times are shared. Never window titles.")
+                    Text("Each device writes only its own file in the folder and reads the others, so nothing can overwrite anything. Only app names and when they ran are shared. Never window titles.")
                         .font(.system(size: 11))
                         .foregroundColor(ThemeColors.textMuted)
                         .lineSpacing(3)

@@ -47,4 +47,11 @@ public static class ResetTime
 
     /// <summary>Time left as "6h 18m", rounded up to whole minutes, so it agrees with the clock on the wall: at 19:42:14 a reset at 02:00 is 6h 18m away.</summary>
     public static string Countdown(long seconds) => UsageText.HoursMinutes((Math.Max(0, seconds) + 59) / 60 * 60);
+
+    /// <summary>Time left to the second, "06:18:05": what the Dailies card counts down.</summary>
+    public static string Timer(long seconds)
+    {
+        var s = Math.Max(0, seconds);
+        return string.Create(CultureInfo.InvariantCulture, $"{s / 3600:00}:{s / 60 % 60:00}:{s % 60:00}");
+    }
 }

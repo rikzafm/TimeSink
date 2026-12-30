@@ -1,0 +1,54 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-30T12:00:00Z"
+  },
+  "title": "TimeSink Today – compact header",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "MainAll.dc.html": {
+      "x": 0,
+      "y": 760,
+      "w": 420,
+      "h": 620,
+      "title": "Today layout · All devices",
+      "is_interactive": true
+    },
+    "TidyAll.dc.html": {
+      "x": 500,
+      "y": 760,
+      "w": 420,
+      "h": 620,
+      "title": "A · Tidy · All devices",
+      "is_interactive": true
+    },
+    "SideBySideAll.dc.html": {
+      "x": 1000,
+      "y": 760,
+      "w": 420,
+      "h": 620,
+      "title": "B · Side by side · All devices",
+      "is_interactive": true
+    },
+    "TimelineAll.dc.html": {
+      "x": 1500,
+      "y": 760,
+      "w": 420,
+      "h": 620,
+      "title": "C · Timeline · All devices",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "MainAll.dc.html",
+    "TidyAll.dc.html",
+    "SideBySideAll.dc.html",
+    "TimelineAll.dc.html"
+  ],
+  "notes": {},
+  "designSystems": []
+}

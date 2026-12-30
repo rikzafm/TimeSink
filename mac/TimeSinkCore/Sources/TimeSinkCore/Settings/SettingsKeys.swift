@@ -71,6 +71,10 @@ public enum SettingKeys {
     public static let theme = "ui.theme"
     public static let accent = "ui.accent"
     public static let appIcon = "ui.icon"
+    public static let todayLayout = "ui.todayLayout"
+    public static let header = "ui.header"
+    /// The Timeline layout's hourly chart is open. No row on the Settings page.
+    public static let todayChartOpen = "ui.todayChartOpen"
     public static let showMenuBarTime = "ui.showMenuBarTime"
     public static let backupMode = "backup.mode"
     public static let backupLastUtc = "backup.last_utc"

@@ -449,7 +449,7 @@ public sealed partial class AddAppView
             stack.Children.Add(card);
 
             var note = Text(null, "Double.FontSize.Small", "Brush.TextMuted");
-            note.Text = "Merged time is added together in every view. Sessions keep their own device.";
+            note.Text = "Merged time is added together in every view. Each run keeps its own device.";
             note.Margin = new Thickness(4, 6, 4, 0);
             note.TextWrapping = TextWrapping.Wrap;
             stack.Children.Add(note);

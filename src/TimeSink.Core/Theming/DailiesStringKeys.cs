@@ -9,9 +9,7 @@ public static class DailiesStringKeys
     public const string Title = "dailiesTitle";
     public const string OneLeft = "dailiesOneLeft";
     public const string Left = "dailiesLeft";
-    public const string DoneOf = "dailiesDoneOf";
-    public const string NextResetIn = "dailiesNextResetIn";
-    public const string NextResetAt = "dailiesNextResetAt";
+    public const string NextReset = "dailiesNextReset";
     public const string ResetsIn = "dailiesResetsIn";
     public const string OneDone = "dailiesOneDone";
     public const string AllDone = "dailiesAllDone";
@@ -58,7 +56,7 @@ public static class DailiesStringKeys
 
     public static readonly IReadOnlyList<string> All =
     [
-        Title, OneLeft, Left, DoneOf, NextResetIn, NextResetAt, ResetsIn, OneDone, AllDone, More, OnDevice, Fold, Unfold, OpenScreen,
+        Title, OneLeft, Left, NextReset, ResetsIn, OneDone, AllDone, More, OnDevice, Fold, Unfold, OpenScreen,
         NotOpened, NotOpenedSince, NotOpenedSinceYesterday, Playing, Played, Opened, OpenedOn,
         SetupOne, SetupMany, SetupBodyOne, SetupBody, SetupPlaceholder, SetupField, SetupNotNow, SetupTrack,
         Back, Reminders, TileNextReset, TileDone, TileNextReminder, TileDoneValue, Off, None, Empty, ToDoHeader, DoneHeader, History,

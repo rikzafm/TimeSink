@@ -206,7 +206,7 @@ public sealed partial class AddAppView : UserControl
         root.Children.Add(_body);
         _body.Content = BuildRunningTab();
 
-        // footer: "N added this session"
+        // footer: "N added just now"
         var footer = new Grid { Margin = new Thickness(14, 8, 14, 10) };
         _count.VerticalAlignment = VerticalAlignment.Center;
         _count.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");

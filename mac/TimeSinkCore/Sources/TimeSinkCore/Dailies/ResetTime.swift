@@ -41,4 +41,10 @@ public enum ResetTime {
         let minutes = (max(0, seconds) + 59) / 60
         return minutes >= 60 ? "\(minutes / 60)h \(String(format: "%02d", minutes % 60))m" : "\(minutes)m"
     }
+
+    /// Time left to the second, "06:18:05": what the Dailies card counts down.
+    public static func timer(_ seconds: Int64) -> String {
+        let s = max(0, seconds)
+        return String(format: "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+    }
 }

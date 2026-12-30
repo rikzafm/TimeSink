@@ -20,16 +20,8 @@ public static class DailyPhrases
         var (left, _) => new Phrase(DailiesStringKeys.Left, left),
     };
 
-    /// <summary>The right-hand end of the card's header. In the last hour it says so whether the card is folded or not.</summary>
-    public static Phrase Note(DailiesResult dailies, bool folded, long nowUtc, Func<long, string> clock)
-    {
-        var next = dailies.NextResetUtc ?? nowUtc;
-        if (dailies.Left.Count == 0) return new Phrase(DailiesStringKeys.NextResetAt, clock(next));
-        if (IsUrgent(dailies.Left[0], nowUtc)) return new Phrase(DailiesStringKeys.ResetsIn, ResetTime.Countdown(next - nowUtc));
-        return folded
-            ? new Phrase(DailiesStringKeys.NextResetIn, ResetTime.Countdown(next - nowUtc))
-            : new Phrase(DailiesStringKeys.DoneOf, dailies.Done.Count, dailies.Count);
-    }
+    /// <summary>The right-hand end of the card's header: time to the next reset, to the second and without words.</summary>
+    public static string Timer(DailiesResult dailies, long nowUtc) => ResetTime.Timer((dailies.NextResetUtc ?? nowUtc) - nowUtc);
 
     /// <summary>The line under a game's name.</summary>
     /// <param name="otherDevice">The short name of the device it was opened on, when that was not this one.</param>

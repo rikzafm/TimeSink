@@ -57,6 +57,13 @@ public static class SettingsStrings
     public const string IconSubtitle = "setIconSubtitle";
     public const string IconApply = "setIconApply";
     public const string IconReset = "setIconReset";
+    public const string LookBack = "setLookBack";
+    public const string LookApply = "setLookApply";
+    public const string LookInUse = "setLookInUse";
+
+    /// <summary>One line about a layout or header, by its stored value.</summary>
+    public static string LookAbout(string value) => "setLookAbout" + value;
+
     public const string DevicesSyncButton = "setDevicesSyncButton";
     public const string DevicesSyncTitle = "setDevicesSyncTitle";
     public const string SyncFolderTitle = "setSyncFolderTitle";
@@ -93,6 +100,7 @@ public static class SettingsStrings
     public static readonly IReadOnlyList<string> All =
     [
         BackingUp, BackupDone, BackupFailedShort, BackupFailed, BackUp, RestoreTitle, RestoreFilter, RestoreCannot, RestoreDetail, RestoreUpgrade, RestoreBody, Cancel, Merge, Replace, Ok, Replacing, Merging, Restoring, Replaced, SafetyCopy, Merged, RestoreFailed, ReplaceFinished, MergeFinished, ExportTitle, ExportBody, Json, Csv, ExportFolderTitle, ExportSavedTwo, ExportJsonTitle, ExportJsonFilter, ExportSaved, ExportFailed, ExportResultTitle, DeleteTitle, DeleteBody, DeleteEverything, DeleteDone, DeleteFailed, ChooseFile, ExportButton, DeleteButton, OpenButton, UninstallButton, UninstallTitle, UninstallBody, UninstallConfirm, UninstallMissing, OpenFailed, IconTitle, IconSubtitle, IconApply, IconReset,
+        LookBack, LookApply, LookInUse, .. Enum.GetNames<Theming.TodayLayout>().Concat(Enum.GetNames<Theming.HeaderStyle>()).Select(LookAbout),
         DevicesSyncButton, DevicesSyncTitle, SyncFolderTitle, SyncFolderDesc, SyncChange, SyncNow, Syncing, Synced, UpToDate, Pending, OnlyTwoSupported, NoOtherFound, NoOtherFoundHint, ForgetDevice, DeleteDeviceHistory, DeleteDeviceHistoryConfirm, RenameDevice, SyncFootnote, MergeHintBoth, MergeHintDesc, MergeButton, LastSync,
         Search, SearchNone, SearchClear,
         DailiesOwnSwitch, DailiesShared, DailiesNoGames, DailiesOneGame, DailiesGames,

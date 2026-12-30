@@ -59,7 +59,7 @@ then turns it into Today, Week, Month, Year and All-time views in a flyout above
 
 | View | What you get |
 |:--|:--|
-| **📅 Today** | PC uptime with ticking seconds, an hourly chart with a dotted *typical day* marker, three stat tiles (first app, longest session, vs yesterday), and per-app rows with a 24-hour session strip. Tap a row for its sessions and a 7-day comparison. |
+| **📅 Today** | PC uptime with ticking seconds, an hourly chart with a dotted *typical day* marker, three stat tiles (first app, longest run, vs yesterday), and per-app rows with a 24-hour session strip. Tap a row for its sessions and a 7-day comparison. |
 | **📈 Week** | Seven columns for the week, a 20-week heat grid with your current streak, and a sparkline per app. Browse earlier and later weeks, and click a day for its detail. |
 | **🗓️ Month** | A calendar heatmap with a weekly total column, the delta against last month over the same number of days, daily average, best day, and the top apps. Exports to CSV. |
 | **🏆 Year** | **Pace** (monthly bars with a projected finish), **Wrapped** (total hours, top-3 podium, habits) and an **App × month matrix**. Save Wrapped as an image. |
@@ -82,7 +82,7 @@ then turns it into Today, Week, Month, Year and All-time views in a flyout above
 |:--|:--|
 | **Open time, not focus time** | An app counts while any of its processes is alive. No idle detection and no foreground hooks. |
 | **Sleep-aware** | Optionally pause while the PC sleeps and keep counting when locked. |
-| **Short-session filter** | Ignore runs shorter than 5, 15 or 30 seconds. |
+| **Short-run filter** | Ignore runs shorter than 5, 15 or 30 seconds. |
 | **Crash-safe** | Sleep, shutdown, crashes and restores never corrupt the database or double count time. |
 | **Daylight saving safe** | Days are real local days, 23 or 25 hours long when the clocks change. |
 
@@ -96,6 +96,7 @@ then turns it into Today, Week, Month, Year and All-time views in a flyout above
 ### 🎨 Themes and personalisation
 
 - **Dark**, **Light** or **System** (follows Windows), built on theme tokens and a string table. Nothing visual is hard-coded.
+- **Four layouts for Today** and **two headers**, each previewed with your own data before you apply it.
 - Accent colours: **Lime**, **Blue**, **Pink**.
 - **Compact lists** and a configurable **week start** (Mon, Sun or Sat).
 - Windows 12/24-hour clock respected.

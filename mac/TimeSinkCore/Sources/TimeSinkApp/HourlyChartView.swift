@@ -1,21 +1,34 @@
 import SwiftUI
 import TimeSinkCore
 
+/// The hourly chart as the layouts of Today use it.
+enum ChartStyle: Equatable {
+    /// In its own box with hours and legend, the picked hour's details under it.
+    case boxed
+    /// Only the bars and the now flag.
+    case bare(bars: CGFloat, gap: CGFloat)
+    /// Only the picked hour's details.
+    case detail
+}
+
 /// The Today strip: 24 hour bars, a now flag, and the typical day ghosted ahead of now.
 /// Interactive: hovering previews that hour's time and top apps; clicking selects the hour and displays its detail panel.
 public struct HourlyChartView: View {
     @ObservedObject var state: AppState
     public let result: TodayResult
     @Binding public var selectedHour: Int?
+    var style: ChartStyle = .boxed
     @State private var hoveredHour: Int? = nil
 
-    public init(state: AppState, result: TodayResult, selectedHour: Binding<Int?>? = nil) {
+    init(state: AppState, result: TodayResult, selectedHour: Binding<Int?>? = nil, style: ChartStyle = .boxed) {
+        self.style = style
         self.state = state
         self.result = result
         self._selectedHour = selectedHour ?? .constant(nil)
     }
 
-    private let barsHeight: CGFloat = 46
+    private var barsHeight: CGFloat { if case .bare(let bars, _) = style { return bars } else { return 46 } }
+    private var gap: CGFloat { if case .bare(_, let gap) = style { return gap } else { return 3 } }
     private var split: Bool { state.showsDeviceSplit }
     private var isLive: Bool { state.daysBack == 0 }
     private var effectiveNowUtc: Int64 {
@@ -44,7 +57,7 @@ public struct HourlyChartView: View {
         return f > 0.75 ? Tokens.ramp[3] : f > 0.5 ? Tokens.ramp[2] : Tokens.ramp[1]
     }
 
-    private func tooltipText(_ hour: Int) -> String {
+    func tooltipText(_ hour: Int) -> String {
         let d = BarDetail.forHour(result: result, hour: hour)
         let isSlp = isAsleep(hour)
         let status = d.uptimeSeconds > 0
@@ -59,6 +72,26 @@ public struct HourlyChartView: View {
     }
 
     public var body: some View {
+        switch style {
+        case .boxed: boxed
+        case .bare:
+            ZStack(alignment: .topLeading) {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    bars.frame(height: barsHeight)
+                }
+                if isLive { nowFlag }
+            }
+            .frame(height: barsHeight + 16)
+        case .detail:
+            if let h = selectedHour {
+                detailPanel(h)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+    }
+
+    private var boxed: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 8) {
                 ZStack(alignment: .topLeading) {
@@ -88,7 +121,7 @@ public struct HourlyChartView: View {
     }
 
     private var bars: some View {
-        HStack(alignment: .bottom, spacing: 3) {
+        HStack(alignment: .bottom, spacing: gap) {
             ForEach(result.hours, id: \.hour) { bucket in
                 let isHovered = hoveredHour == bucket.hour
                 let isSelected = selectedHour == bucket.hour
@@ -221,7 +254,7 @@ public struct HourlyChartView: View {
     private var nowFlag: some View {
         GeometryReader { geo in
             let x = nowFraction * geo.size.width
-            Rectangle().fill(ThemeColors.accent).frame(width: 1, height: 62).offset(x: x)
+            Rectangle().fill(ThemeColors.accent).frame(width: 1, height: barsHeight + 16).offset(x: x)
             Text(Formatters.clock12(effectiveNowUtc))
                 .font(.system(size: 10, weight: .bold))
                 .foregroundColor(ThemeColors.background)
@@ -280,7 +313,7 @@ public struct HourlyChartView: View {
                 Spacer()
                 HStack(spacing: 8) {
                     if !d.sessions.isEmpty {
-                        Text("\(d.sessions.count) session\(d.sessions.count == 1 ? "" : "s")")
+                        Text("\(d.sessions.count) run\(d.sessions.count == 1 ? "" : "s")")
                             .font(.system(size: 11))
                             .foregroundColor(ThemeColors.textMuted)
                             .padding(.top, 2)
@@ -443,7 +476,7 @@ public struct HourlyChartView: View {
             let share = Int((Double(d.apps[0].seconds) / Double(totalSec) * 100).rounded())
             let startStr = Formatters.clock24(hourStart)
             let endStr = Formatters.clock24(hourEnd)
-            return "Every session ran \(startStr) → \(endStr) · each app \(share)%"
+            return "Everything ran \(startStr) → \(endStr) · each app \(share)%"
         }
 
         let minStart = d.sessions.map(\.startUtc).min() ?? hourStart
@@ -469,7 +502,7 @@ public struct HourlyChartView: View {
         }
     }
 
-    private func asleepKey(_ label: String) -> some View {
+    func asleepKey(_ label: String) -> some View {
         HStack(spacing: 5) {
             Hatch(color: ThemeColors.textMuted, line: 1.5, gap: 1.5)
                 .frame(width: 8, height: 8)

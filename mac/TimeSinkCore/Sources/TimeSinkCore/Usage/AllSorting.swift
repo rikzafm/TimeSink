@@ -3,7 +3,7 @@ import Foundation
 public enum AllColumn: String, Sendable, CaseIterable, Identifiable {
     case hours = "hours"
     case app = "app"
-    case avgSession = "avg session"
+    case avgSession = "avg run"
     case lastOpened = "last opened"
 
     public var id: String { rawValue }

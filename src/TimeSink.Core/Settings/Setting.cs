@@ -107,6 +107,8 @@ public static class Setting
     public static readonly Setting<string> Theme = Choice("ui.theme", "System", "Dark", "Light", "System");
     public static readonly Setting<string> Accent = Choice("ui.accent", "Lime", "Lime", "Blue", "Pink");
     public static readonly Setting<bool> Compact = Switch("ui.compact", false);
+    public static readonly Setting<TodayLayout> TodayLayout = Name("ui.todayLayout", Theming.TodayLayout.Classic);
+    public static readonly Setting<HeaderStyle> Header = Name("ui.header", HeaderStyle.TwoRows);
     public static readonly Setting<string> AppIcon =
         new("ui.icon", IconCatalogue.DefaultId, (string stored, out string value) => { value = IconCatalogue.Resolve(stored); return true; }, s => s);
 
@@ -126,6 +128,8 @@ public static class Setting
     public static readonly Setting<YearSubView> LastYearView = Name("ui.lastYearView", YearSubView.Pace);
     public static readonly Setting<string> AllLayout = Choice("all.layout", "labeled", "labeled", "icons");
     public static readonly Setting<bool> InstantOpen = Switch("ui.instantOpen", false);
+    /// <summary>The Timeline layout's hourly chart is open.</summary>
+    public static readonly Setting<bool> TodayChartOpen = Switch("ui.todayChartOpen", false);
     public static readonly Setting<bool> GamesOnly = Switch("ui.gamesOnly", false);
 
     public static readonly Setting<long> BackupLastUtc = Count("backup.lastUtc");
@@ -177,8 +181,8 @@ public static class Setting
     public static readonly IReadOnlyList<ISetting> All =
     [
         Startup, WeekStartsOn, PauseOnSleep, CountWhenLocked, MinSessionSeconds, SuggestApps, SteamAutoTrack,
-        Theme, Accent, Compact, AppIcon, GoalAlerts, WeeklySummary, BackupMode,
-        LastTab, LastYearView, AllLayout, InstantOpen, GamesOnly, BackupLastUtc, BackupFolder, AlertsSent, AlertsWeeklyLast, SteamIconsRepaired,
+        Theme, Accent, Compact, TodayLayout, Header, AppIcon, GoalAlerts, WeeklySummary, BackupMode,
+        LastTab, LastYearView, AllLayout, InstantOpen, TodayChartOpen, GamesOnly, BackupLastUtc, BackupFolder, AlertsSent, AlertsWeeklyLast, SteamIconsRepaired,
         SyncEnabled, SyncEncrypted, SyncFolder, SyncState, SyncLastError, SyncLastExportUtc, SyncLastImportUtc, SyncEnabledUtc, DeviceScope, DeviceId, DeviceName, ShortDeviceNames, WrappedGroupByPlatform,
         DailiesEnabled, DailiesEvening, DailiesLastCall, DailiesRemindLater, DailiesFolded, DailiesSkipped, DailiesSent,
     ];

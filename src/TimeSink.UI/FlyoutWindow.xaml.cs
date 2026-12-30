@@ -62,11 +62,12 @@ public partial class FlyoutWindow : Window
         Deactivated += (_, _) => { if (_revealed && !KeepOpen && !TestKeepOpenActive && DateTime.UtcNow >= _switchedUntil) Close(); };
         Closing += (_, _) => _closing = true;
         PreviewKeyDown += OnFlyoutPreviewKeyDown;
-        SettingsButton.Click += (_, _) => ToggleSettings();
+        Header.SettingsButton.Click += (_, _) => ToggleSettings();
         AddAppButton.Click += (_, _) => ShowAddApp();
+        ArrangeHeader(AppSettings.ForFile(_dbPath).Get(Setting.Header));
         Live.GamesOnly = AppSettings.ForFile(_dbPath).Get(Setting.GamesOnly);
         ShowGamesState();
-        GamesButton.Click += (_, _) => ToggleGamesOnly();
+        Header.GamesButton.Click += (_, _) => ToggleGamesOnly();
 
         try
         {
@@ -92,10 +93,10 @@ public partial class FlyoutWindow : Window
         UpdateDeviceScopeVisibility(hasOtherDevice || syncOn);
         UpdateDeviceScopeButtons();
 
-        ThisDeviceRadio.Checked += (_, _) => SetDeviceScope(TimeSink.Core.Devices.DeviceScope.This);
-        AllDevicesRadio.Checked += (_, _) => SetDeviceScope(TimeSink.Core.Devices.DeviceScope.All);
+        Header.ThisDeviceRadio.Checked += (_, _) => SetDeviceScope(TimeSink.Core.Devices.DeviceScope.This);
+        Header.AllDevicesRadio.Checked += (_, _) => SetDeviceScope(TimeSink.Core.Devices.DeviceScope.All);
 
-        foreach (RadioButton b in TabBar.Children)
+        foreach (RadioButton b in Header.TabBar.Children)
         {
             var tab = Enum.Parse<ShellTab>((string)b.Tag);
             b.IsChecked = tab == initialTab;
@@ -115,6 +116,7 @@ public partial class FlyoutWindow : Window
 #if DEBUG
         if (Environment.GetEnvironmentVariable("TS_OPENSETTINGS") == "1") Loaded += (_, _) => ToggleSettings();
         if (Environment.GetEnvironmentVariable("TS_OPENICON") == "1") Loaded += (_, _) => { ToggleSettings(); _settings!.OpenIconPicker(); }; // test aid
+        if (Environment.GetEnvironmentVariable("TS_OPENLOOK") is { Length: > 0 } look) Loaded += (_, _) => { ToggleSettings(); _settings!.OpenLookPicker(look); }; // test aid: a row id
         if (Environment.GetEnvironmentVariable("TS_OPENADD") == "1") Loaded += (_, _) => ShowAddApp(); // test aid (decision 115)
 #endif
     }
@@ -175,10 +177,28 @@ public partial class FlyoutWindow : Window
         RefreshActiveBody();
     }
 
+    private void ArrangeHeader(HeaderStyle style)
+    {
+        Header.Arrange(style);
+        FooterTitle.Visibility = style == HeaderStyle.OneRow ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>A layout or header was applied in Settings: show it now, behind the page.</summary>
+    private void ApplyLook()
+    {
+        var settings = AppSettings.ForFile(_dbPath);
+        ArrangeHeader(settings.Get(Setting.Header));
+        (_bodies.GetValueOrDefault(ShellTab.Today) as TodayView)?.SetLayout(settings.Get(Setting.TodayLayout));
+    }
+
+    /// <summary>The Settings page, built on first use.</summary>
+    private SettingsView OpenedSettings() => _settings ??= new SettingsView(_themes, _dbPath, () => ToggleSettings(), ShowDailies,
+        () => new ShellPreview(_dbPath, _themes, Live, Header.DeviceScopeControl.Visibility == Visibility.Visible), ApplyLook);
+
     private void ShowGamesState()
     {
-        GamesButton.Tag = Live.GamesOnly ? "on" : null;
-        System.Windows.Automation.AutomationProperties.SetItemStatus(GamesButton, Live.GamesOnly ? "On" : "Off");
+        Header.GamesButton.Tag = Live.GamesOnly ? "on" : null;
+        System.Windows.Automation.AutomationProperties.SetItemStatus(Header.GamesButton, Live.GamesOnly ? "On" : "Off");
     }
 
     private void SetDeviceScope(TimeSink.Core.Devices.DeviceScope scope)
@@ -382,13 +402,13 @@ public partial class FlyoutWindow : Window
 
     private void UpdateDeviceScopeButtons()
     {
-        ThisDeviceRadio.IsChecked = Live.DeviceScope == TimeSink.Core.Devices.DeviceScope.This;
-        AllDevicesRadio.IsChecked = Live.DeviceScope == TimeSink.Core.Devices.DeviceScope.All;
+        Header.ThisDeviceRadio.IsChecked = Live.DeviceScope == TimeSink.Core.Devices.DeviceScope.This;
+        Header.AllDevicesRadio.IsChecked = Live.DeviceScope == TimeSink.Core.Devices.DeviceScope.All;
     }
 
     private void UpdateDeviceScopeVisibility(bool visible)
     {
-        DeviceScopeControl.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        Header.DeviceScopeControl.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static bool CheckHasOtherDevice(string dbPath)
@@ -410,7 +430,7 @@ public partial class FlyoutWindow : Window
     /// <summary>Week's "open this day" link: switch to the Today tab showing that day.</summary>
     private void OpenDayInToday(DateOnly day)
     {
-        foreach (RadioButton b in TabBar.Children)
+        foreach (RadioButton b in Header.TabBar.Children)
             if ((string)b.Tag == nameof(ShellTab.Today)) b.IsChecked = true;
         (_bodies.GetValueOrDefault(ShellTab.Today) as TodayView)?.ShowDay(day);
     }
@@ -511,10 +531,10 @@ public partial class FlyoutWindow : Window
 
     private void ShowReminderSettings()
     {
-        _settings ??= new SettingsView(_themes, _dbPath, () => ToggleSettings(), ShowDailies);
+        OpenedSettings();
         _settingsOverDailies = true;
         SetOverlay(_settings);
-        _settings.ScrollToSection(SettingsCatalogue.Dailies);
+        _settings!.ScrollToSection(SettingsCatalogue.Dailies);
     }
 
     private void CloseSettings()
@@ -559,7 +579,7 @@ public partial class FlyoutWindow : Window
             CloseSettings();
             return;
         }
-        _settings ??= new SettingsView(_themes, _dbPath, () => ToggleSettings(), ShowDailies);
+        OpenedSettings();
         _settingsOverDailies = false;
         SetOverlay(_settings);
     }
@@ -849,7 +869,7 @@ public partial class FlyoutWindow : Window
     private void SwitchToTab(ShellTab tab)
     {
         SetOverlay(null);
-        foreach (RadioButton b in TabBar.Children)
+        foreach (RadioButton b in Header.TabBar.Children)
         {
             if (Enum.TryParse<ShellTab>((string)b.Tag, out var t) && t == tab)
             {

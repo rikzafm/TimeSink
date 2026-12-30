@@ -352,7 +352,7 @@ public struct SessionDialView: View {
 
     private var singleStats: some View {
         VStack(alignment: .leading, spacing: 10) {
-            stat("SESSIONS", "\(appRow.sessions.count)", size: 16)
+            stat("RUNS", "\(appRow.sessions.count)", size: 16)
             stat("LONGEST", Formatters.paddedHM(longest), size: 16)
             stat("7-DAY AVG", average > 0 ? Formatters.paddedHM(Int64(average)) : "—", size: 16)
         }
@@ -360,7 +360,7 @@ public struct SessionDialView: View {
 
     private func deviceLine(_ sessions: [TodaySession]) -> String {
         let total = sessions.reduce(0) { $0 + $1.seconds }
-        return "\(Formatters.paddedHM(total)) · \(sessions.count) session\(sessions.count == 1 ? "" : "s")"
+        return "\(Formatters.paddedHM(total)) · \(sessions.count) run\(sessions.count == 1 ? "" : "s")"
     }
 
     private var dualStats: some View {

@@ -155,7 +155,7 @@ public struct AddAppView: View {
 
     private var footer: some View {
         HStack {
-            Text(activeTab == .tracked ? "Double-click an app for its settings" : "\(addedThisSession) added this session")
+            Text(activeTab == .tracked ? "Double-click an app for its settings" : "\(addedThisSession) added just now")
                 .font(.system(size: 11))
                 .foregroundColor(ThemeColors.textMuted)
             Spacer()

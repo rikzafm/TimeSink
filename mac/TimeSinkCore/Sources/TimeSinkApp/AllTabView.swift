@@ -254,7 +254,7 @@ public struct AllTabView: View {
 
                 HStack(alignment: .top, spacing: 18) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("AVG SESSION")
+                        Text("AVG RUN")
                             .font(.system(size: 9, weight: .bold))
                             .foregroundColor(ThemeColors.textMuted)
                         Text(avgSessionString(row))

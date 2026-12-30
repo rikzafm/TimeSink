@@ -50,7 +50,7 @@ final class SettingsSearchTests: XCTestCase {
     func testLabelDescriptionSectionOptionsAndKeywordsAllCount() {
         XCTAssertEqual(find("evening"), [.eveningReminder])
         XCTAssertEqual(find("quietly"), [.openAtLogin])
-        XCTAssertEqual(find("appearance"), [.theme, .accent, .menuBarTime, .appIcon])
+        XCTAssertEqual(find("appearance"), [.theme, .accent, .menuBarTime, .todayLayout, .header, .appIcon])
         XCTAssertEqual(find("pink"), [.accent])
         XCTAssertEqual(find("11:00 pm"), [.eveningReminder])
         XCTAssertEqual(find("weekly"), [.automaticBackup])

@@ -35,6 +35,7 @@ internal sealed class DailiesCardView : StackPanel
     private Func<string?, string?> _otherDevice = _ => null;
     private bool? _folded; // set once the user folds here, so a query that ran before the write cannot undo it
     private string _cardKey = "", _setupKey = "";
+    private TextBlock? _timer; // the countdown, moved every second without rebuilding the card
 
     public DailiesCardView(string dbPath, ThemeService themes, Action changed, Action openScreen)
     {
@@ -74,26 +75,29 @@ internal sealed class DailiesCardView : StackPanel
     private void RenderCard(long now)
     {
         var d = _data.Dailies;
-        if (d.Count == 0) { _card.Content = null; _cardKey = ""; return; }
+        if (d.Count == 0) { _card.Content = null; _cardKey = ""; _timer = null; return; }
 
         var allDone = d.Left.Count == 0;
         var folded = !allDone && (_folded ?? _data.Folded);
         var urgent = !allDone && DailyPhrases.IsUrgent(d.Left[0], now);
         var title = Str(DailyPhrases.Headline(d));
-        var note = Str(DailyPhrases.Note(d, folded, now, Clock));
+        var timer = DailyPhrases.Timer(d, now);
         var rows = folded ? [] : d.Left.Take(MaxRows).Select(g => (Game: g, Status: Str(DailyPhrases.Status(g, now, TimeZoneInfo.Local, Clock)), Time: ResetTime.Countdown(g.NextResetUtc - now))).ToList();
         var done = folded || allDone ? "" : string.Join(", ", d.Done.Select(g => _otherDevice(g.DeviceId) is { } other ? Str(DailiesStringKeys.OnDevice, g.Name, other) : g.Name));
 
-        var key = string.Join('\n', rows.Select(r => $"{r.Game.AppId} {r.Game.Name} {r.Status} {r.Time} {AppIcons.Get(r.Game.AppId) is not null}").Prepend($"{title} {note} {folded} {urgent} {d.Left.Count} {done}"));
-        if (key == _cardKey) return;
+        var key = string.Join('\n', rows.Select(r => $"{r.Game.AppId} {r.Game.Name} {r.Status} {r.Time} {AppIcons.Get(r.Game.AppId) is not null}").Prepend($"{title} {folded} {urgent} {d.Left.Count} {done}"));
+        if (key == _cardKey) { if (_timer is not null) _timer.Text = timer; return; } // only the seconds moved
         _cardKey = key;
 
         var headline = Text(title, brushKey: "Brush.Text", weight: FontWeights.Bold);
         headline.Margin = new Thickness(8, 0, 6, 0);
-        var trailing = Text(note, brushKey: urgent ? "Brush.Warning" : "Brush.TextMuted");
+        var trailing = _timer = Text(timer, "Double.FontSize.Body", urgent ? "Brush.Warning" : "Brush.TextSoft", FontWeights.SemiBold);
+        trailing.SetResourceReference(TextBlock.FontFamilyProperty, "FontFamily.Numbers");
+        System.Windows.Documents.Typography.SetNumeralAlignment(trailing, FontNumeralAlignment.Tabular); // the digits do not jump
+        trailing.ToolTip = Str(DailiesStringKeys.NextReset);
         trailing.HorizontalAlignment = HorizontalAlignment.Right;
         trailing.Margin = new Thickness(8, 0, 2, 0);
-        var open = Bare(Row(3, new QuestMarker(allDone), headline, Line(ChevronRight, "Brush.TextMuted", 6, 10), trailing), $"{title}, {note}. {Str(DailiesStringKeys.OpenScreen)}", _openScreen);
+        var open = Bare(Row(3, new QuestMarker(allDone), headline, Line(ChevronRight, "Brush.TextMuted", 6, 10), trailing), $"{title}. {Str(DailiesStringKeys.OpenScreen)}", _openScreen);
         open.Uid = "open";
         open.Height = 28;
         open.Margin = new Thickness(-3, -2, 0, -2);

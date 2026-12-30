@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using TimeSink.Core.Apps;
 using TimeSink.Core.Dailies;
+using TimeSink.Core.Settings;
 using TimeSink.Core.Theming;
 using TimeSink.Core.Usage;
 using TimeSink.UI.Controls;
@@ -99,7 +100,9 @@ public partial class TodayView : UserControl, ILiveView
 
     private readonly Action<long>? _showAppSettings;
 
-    public TodayView(string dbPath, ThemeService themes, LiveState live, Action<long>? showAppDetail = null, Action<long>? showAppSettings = null, Action? showDailies = null)
+    /// <param name="preview">Shown small on the Settings page in this layout; null for the real tab, which reads the stored one.</param>
+    public TodayView(string dbPath, ThemeService themes, LiveState live, Action<long>? showAppDetail = null, Action<long>? showAppSettings = null, Action? showDailies = null,
+        TodayLayout? preview = null)
     {
         _dbPath = dbPath;
         _themes = themes;
@@ -123,18 +126,12 @@ public partial class TodayView : UserControl, ILiveView
         Chart.HourClicked += OnHourClicked;
         TileFirstBox.MouseLeftButtonUp += (_, _) => { if (_result?.FirstApp is { } f) JumpToApp(f.AppId); };
         TileLongestBox.MouseLeftButtonUp += (_, _) => { if (_result?.Longest is { } l) JumpToApp(l.AppId); };
-        TileVsBox.MouseLeftButtonUp += (_, _) =>
-        {
-            if (_result is not { } r) return;
-            var days = new PeriodNavigator(PeriodUnit.Day, _first ?? DateOnly.MinValue, Today);
-            if (!days.CanPrev(r.Date)) return;
-            ShowDay(days.Step(r.Date, -1));
-        };
+        TileVsBox.MouseLeftButtonUp += (_, _) => ShowPreviousDay();
         TileFirstBox.ToolTip = "Jump to the app you opened first";
-        TileLongestBox.ToolTip = "Jump to the app with the longest session";
+        TileLongestBox.ToolTip = "Jump to the app with the longest run";
         TileVsBox.ToolTip = "Show the previous day";
         Chart.SetResourceReference(HourlyBars.SelectedBrushProperty, "Brush.Accent");
-        Panel.CloseRequested += () => Chart.SelectedHour = -1;
+        Panel.CloseRequested += () => SelectHour(-1);
         Nav.DateChosen += d => ShowDay(d);
         Focusable = true;
         PreviewKeyDown += (_, e) =>
@@ -144,7 +141,7 @@ public partial class TodayView : UserControl, ILiveView
                 var step = e.Key == Key.Left ? -1 : 1;
                 var h = Chart.SelectedHour >= 0 ? Math.Clamp(Chart.SelectedHour + step, 0, 23)
                     : Chart.CurrentHour >= 0 ? Chart.CurrentHour : step < 0 ? 23 : 0;
-                Chart.SelectedHour = h;
+                SelectHour(h);
                 ShowHourPanel(h);
                 e.Handled = true;
                 return;
@@ -156,6 +153,7 @@ public partial class TodayView : UserControl, ILiveView
         _loader = UsageSnapshotLoader.ForDb(dbPath, () => _live.RunningIds, SignInTime.Cached, () => _live.GamesOnly, () => _live.DeviceScope, () => _live.LocalDeviceId);
         _driver = new LiveViewDriver(_live, _themes, _loader, TimeSpan.FromSeconds(1), Load, Redraw, onTick: OnTick, onLiveChanged: Refresh);
         Unloaded += (_, _) => Stop();
+        InitLayouts(preview ?? AppSettings.ForFile(dbPath).Get(Setting.TodayLayout), preview is not null);
     }
 
     /// <summary>Begin loading and ticking. Called once the window has rendered (first paint is never delayed by data).</summary>
@@ -165,6 +163,7 @@ public partial class TodayView : UserControl, ILiveView
     {
         CollapseDial();
         _driver.Stop();
+        Blink();
     }
 
     /// <summary>Refresh data for current day or browsed past day.</summary>
@@ -230,6 +229,13 @@ public partial class TodayView : UserControl, ILiveView
         ShowDay(next);
     }
 
+    private void ShowPreviousDay()
+    {
+        if (_result is not { } r) return;
+        var days = new PeriodNavigator(PeriodUnit.Day, _first ?? DateOnly.MinValue, Today);
+        if (days.CanPrev(r.Date)) ShowDay(days.Step(r.Date, -1));
+    }
+
     private async void Load()
     {
         if (!_driver.Started) return;
@@ -280,8 +286,16 @@ public partial class TodayView : UserControl, ILiveView
         {
             if (!row.IsRunning) continue;
             time.Text = UsageText.HoursMinutes(r.RowSecondsAt(row, nowUtc));
-            status.Text = Str(StringKeys.StatusRunning, UsageText.HoursMinutes(nowUtc - row.RunningSinceUtc!.Value));
+            status.Text = RunningStatus(row, nowUtc);
         }
+        MoveNow(r, nowUtc);
+    }
+
+    /// <summary>"Running · 19m", or "Running on PC · 19m" when every device is shown.</summary>
+    private string RunningStatus(TodayAppRow row, long nowUtc)
+    {
+        var time = UsageText.HoursMinutes(nowUtc - row.RunningSinceUtc!.Value);
+        return AllDevices ? Str(StringKeys.StatusRunningOn, GetDeviceName(_live.LocalDeviceId, isLocal: true), time) : Str(StringKeys.StatusRunning, time);
     }
 
     /// <summary>Full redraw from the last snapshot (also after a theme swap, since text is composed here).</summary>
@@ -294,19 +308,11 @@ public partial class TodayView : UserControl, ILiveView
 
         var scope = _live?.DeviceScope ?? TimeSink.Core.Devices.DeviceScope.This;
         Nav.Configure(Today, _first ?? r.Date, r.Date, _weekStart);
-        if (scope == TimeSink.Core.Devices.DeviceScope.All)
-        {
-            Nav.CaptionText = Str(StringKeys.TodayCaptionAll, UsageText.WeekdayDate(r.Date, full: true));
-            var localName = GetDeviceName(_live?.LocalDeviceId, isLocal: true);
-            RunningText.Text = Str(StringKeys.RunningPillDevice, r.RunningCount, localName);
-        }
-        else
-        {
-            Nav.CaptionText = since is not null
-                ? Str(StringKeys.TodayEarlyCaption, Clock(since.Value))
-                : Str(StringKeys.TodayCaption, UsageText.WeekdayDate(r.Date, full: true));
-            RunningText.Text = Str(StringKeys.RunningPill, r.RunningCount);
-        }
+        Nav.CaptionText = UsageText.WeekdayDate(r.Date);
+        RunningText.Text = scope == TimeSink.Core.Devices.DeviceScope.All
+            ? Str(StringKeys.RunningPillDevice, r.RunningCount, GetDeviceName(_live?.LocalDeviceId, isLocal: true))
+            : Str(StringKeys.RunningPill, r.RunningCount);
+        EarlyHint.Text = (since is not null ? Str(StringKeys.TodayEarlyCaption, Clock(since.Value)) + Environment.NewLine : "") + Str(StringKeys.TodayEarlyHint);
         EarlyHint.Visibility = early ? Visibility.Visible : Visibility.Collapsed;
         RunningPill.Visibility = live && r.RunningCount > 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -396,6 +402,7 @@ public partial class TodayView : UserControl, ILiveView
         // The card is about now and about every device: a past day hides it, the Device scope and the Games filter do not.
         _dailies.Update(live ? _dailiesCard : null, _loader.Now.ToUnixTimeSeconds(), id => IsLocalDevice(id) ? null : GetDeviceName(id, isLocal: false));
 
+        RedrawLayout(r);
         BuildRows(r);
         Empty.Visibility = r.Apps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateTrackedHeader();
@@ -403,9 +410,11 @@ public partial class TodayView : UserControl, ILiveView
         if (Chart.SelectedHour >= 0) ShowHourPanel(Chart.SelectedHour);
     }
 
+    private void SelectHour(int hour) => Chart.SelectedHour = _localBar.SelectedHour = _otherBar.SelectedHour = hour;
+
     private void ClosePanel()
     {
-        Chart.SelectedHour = -1;
+        SelectHour(-1);
         Panel.Hide();
     }
 
@@ -468,7 +477,7 @@ public partial class TodayView : UserControl, ILiveView
     private void OnHourClicked(int h)
     {
         if (Chart.SelectedHour == h) { ClosePanel(); return; }
-        Chart.SelectedHour = h;
+        SelectHour(h);
         Focus();
         ShowHourPanel(h);
     }
@@ -639,15 +648,7 @@ public partial class TodayView : UserControl, ILiveView
         status.SetResourceReference(TextBlock.ForegroundProperty, row.IsRunning ? "Brush.Accent" : "Brush.TextMuted");
         if (row.IsRunning)
         {
-            if (scope == TimeSink.Core.Devices.DeviceScope.All)
-            {
-                var localName = GetDeviceName(_live?.LocalDeviceId, isLocal: true);
-                status.Text = Str(StringKeys.StatusRunningOn, localName, UsageText.HoursMinutes(r.NowUtc + elapsed - row.RunningSinceUtc!.Value));
-            }
-            else
-            {
-                status.Text = Str(StringKeys.StatusRunning, UsageText.HoursMinutes(r.NowUtc + elapsed - row.RunningSinceUtc!.Value));
-            }
+            status.Text = RunningStatus(row, r.NowUtc + elapsed);
         }
         else if (scope == TimeSink.Core.Devices.DeviceScope.All && row.Sessions.FirstOrDefault(s => s.IsOpen && !IsLocalDevice(s.DeviceId)) is { } remoteOpen)
         {
@@ -917,12 +918,12 @@ public partial class TodayView : UserControl, ILiveView
 
             stats.Children.Add(DeviceStat(
                 Str(StringKeys.DialOuterRing, devAName),
-                $"{UsageText.HoursMinutes(secA)} · {countA} {(countA == 1 ? "session" : "sessions")}",
+                $"{UsageText.HoursMinutes(secA)} · {countA} {(countA == 1 ? "run" : "runs")}",
                 isLocal: true, first: true));
 
             stats.Children.Add(DeviceStat(
                 Str(StringKeys.DialMiddleRing, devBName),
-                $"{UsageText.HoursMinutes(secB)} · {countB} {(countB == 1 ? "session" : "sessions")}",
+                $"{UsageText.HoursMinutes(secB)} · {countB} {(countB == 1 ? "run" : "runs")}",
                 isLocal: false, first: false));
 
             if (row.OnBothSeconds > 0)

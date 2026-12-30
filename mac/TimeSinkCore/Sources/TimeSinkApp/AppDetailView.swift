@@ -112,7 +112,7 @@ public struct AppDetailView: View {
             hero(result)
             HStack(spacing: 8) {
                 stat("Last opened", lastOpened(result), result.last?.running == true ? ThemeColors.accent : ThemeColors.textPrimary)
-                stat("Average session", Formatters.paddedHM(result.averageSessionSeconds), ThemeColors.textPrimary)
+                stat("Average run", Formatters.paddedHM(result.averageSessionSeconds), ThemeColors.textPrimary)
                 stat("Times opened", Formatters.grouped(Int64(result.sessionCount)), ThemeColors.textPrimary)
             }
             if state.showsDeviceSplit { deviceCard(result) }
@@ -402,7 +402,7 @@ public struct AppDetailView: View {
             if day.seconds <= 0 {
                 return "\(date) · not opened"
             }
-            let opens = day.sessions == 1 ? "1 session" : "\(day.sessions) sessions"
+            let opens = day.sessions == 1 ? "1 run" : "\(day.sessions) runs"
             return "\(date) · \(Formatters.paddedHM(day.seconds)) · \(opens)"
         }
     }
@@ -460,7 +460,7 @@ public struct AppDetailView: View {
         if bar.seconds <= 0 {
             return "\(label) · not opened"
         }
-        let opens = bar.sessions == 1 ? "1 session" : "\(bar.sessions) sessions"
+        let opens = bar.sessions == 1 ? "1 run" : "\(bar.sessions) runs"
         return "\(label) · \(Formatters.paddedHM(bar.seconds)) · \(opens)"
     }
 

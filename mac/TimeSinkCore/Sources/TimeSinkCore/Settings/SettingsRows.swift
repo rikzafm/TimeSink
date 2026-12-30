@@ -18,7 +18,7 @@ public enum SettingsRowID: CaseIterable, Sendable {
     case openAtLogin, weekStart, keyboardShortcuts
     case pauseWhileSleep, countWhenLocked, minSession
     case dailiesEnabled, eveningReminder, lastCall, remindOnWake, dailiesGames
-    case theme, accent, menuBarTime, appIcon
+    case theme, accent, menuBarTime, todayLayout, header, appIcon
     case sync, deviceName, shortDeviceNames
     case automaticBackup, backUpNow, restore, export, deleteHistory
     case about
@@ -58,7 +58,7 @@ public struct SettingsRow: Sendable, Equatable {
         case .countWhenLocked:
             return row(.tracking, "Keep counting when locked", "", "lock screen away")
         case .minSession:
-            return row(.tracking, "Ignore short sessions", "Shorter than this are dropped", ["5s", "15s", "30s"], "minimum seconds")
+            return row(.tracking, "Ignore short runs", "Shorter than this are dropped", ["5s", "15s", "30s"], "minimum seconds session")
 
         case .dailiesEnabled:
             return row(.dailies, "Track dailies on this Mac", otherDevice ? "Your PC has its own switch." : "Shows on Today and in reminders.", "notification alert quest login")
@@ -77,6 +77,10 @@ public struct SettingsRow: Sendable, Equatable {
             return row(.appearance, "Accent", "", ["Lime", "Blue", "Pink"], "colour color")
         case .menuBarTime:
             return row(.appearance, "Show time in the menu bar", "Today’s total next to the icon", "clock hours")
+        case .todayLayout:
+            return row(.appearance, "Today layout", "How much room the top of Today takes.", TodayLayout.allCases.map(\.label), "view design chart compact arrangement preview")
+        case .header:
+            return row(.appearance, "Header", "The title above the tabs, or one row.", HeaderStyle.allCases.map(\.label), "top bar tabs logo title compact preview")
         case .appIcon:
             return row(.appearance, "App icon", "How TimeSink looks in the menu bar.", "logo symbol dock")
 
@@ -95,7 +99,7 @@ public struct SettingsRow: Sendable, Equatable {
         case .restore:
             return row(.backup, "Restore from backup", "Replace or merge data from a .timesink file", "import recover load")
         case .export:
-            return row(.backup, "Export data", "Export sessions and daily totals as CSV or JSON", "download")
+            return row(.backup, "Export data", "Export every run and daily totals as CSV or JSON", "download sessions")
         case .deleteHistory:
             return row(.backup, "Delete all history", "Apps and settings are kept", "clear erase reset wipe remove")
 

@@ -35,6 +35,11 @@ final class ResetTimeTests: XCTestCase {
         for (seconds, text) in expected { XCTAssertEqual(ResetTime.countdown(seconds), text, "\(seconds)") }
     }
 
+    func testTheTimerCountsToTheSecond() {
+        let expected: [(Int64, String)] = [(22685, "06:18:05"), (59, "00:00:59"), (86400, "24:00:00"), (0, "00:00:00"), (-5, "00:00:00")]
+        for (seconds, text) in expected { XCTAssertEqual(ResetTime.timer(seconds), text, "\(seconds)") }
+    }
+
     func testTheNextResetIsLaterTodayOrTomorrowAndNeverNow() {
         let utc = TimeZone(secondsFromGMT: 0)!
         let noon: Int64 = 1_798_632_000 // 2026-12-30 12:00 UTC

@@ -61,6 +61,7 @@ public sealed class TodayMultiDeviceTests
             // Headline uptime is union uptime with overlap counted once
             todayAll.UptimeSeconds.Should().Be(c.Expected.HeadlineUptime);
             todayAll.OnBothSeconds.Should().Be(c.Expected.OnBothSeconds);
+            todayAll.UptimeIntervals!.Sum(i => i.EndUtc - i.StartUtc).Should().Be(todayAll.UptimeSeconds);
 
             // Device uptimes breakdown contains each device
             todayAll.DeviceUptimes.Should().NotBeNull();
@@ -68,6 +69,8 @@ public sealed class TodayMultiDeviceTests
             {
                 todayAll.DeviceUptimes.Should().ContainKey(devId);
                 todayAll.DeviceUptimes![devId].UptimeSeconds.Should().Be(expectedUptime);
+                // What the Timeline layout draws as this device's bar adds up to the same time
+                todayAll.DeviceIntervals![devId].Sum(i => i.EndUtc - i.StartUtc).Should().Be(expectedUptime);
             }
 
             // Sessions track device ID

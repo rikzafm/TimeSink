@@ -23,6 +23,8 @@ public struct SettingsView: View {
         Group {
             if state.showingDevicesSync {
                 DevicesSyncView(state: state)
+            } else if let look = state.lookPicker {
+                LookPickerView(state: state, setting: look)
             } else if state.showingAppIconPicker {
                 AppIconPickerView(state: state)
             } else if state.showingKeyboardGuide {
@@ -193,6 +195,8 @@ public struct SettingsView: View {
                 segmentedRow(.theme, ["System", "Dark", "Light"], Binding(get: { state.theme }, set: { state.setTheme($0) })),
                 segmentedRow(.accent, ["Lime", "Blue", "Pink"], Binding(get: { state.accent }, set: { state.setAccent($0) })),
                 switchRow(.menuBarTime, Binding(get: { state.showMenuBarTime }, set: { state.setShowMenuBarTime($0) })),
+                linkRow(.todayLayout, action: { state.lookPicker = .todayLayout }) { linkValue(state.todayLayout.label) },
+                linkRow(.header, action: { state.lookPicker = .header }) { linkValue(state.headerStyle.label) },
                 linkRow(.appIcon, action: { state.showingAppIconPicker = true }) { appIconValue },
             ]),
             PageSection(id: .devices, rows: [
@@ -483,12 +487,12 @@ public struct SettingsView: View {
 
             if let insp = restoreInspection {
                 let fileName = URL(fileURLWithPath: pendingRestoreFile).lastPathComponent
-                Text("Backup file: \(fileName)\nCreated: \(insp.manifest.createdUtc)\nContains: \(insp.apps) apps, \(insp.sessions) sessions" + (insp.needsMigration ? "\n(Requires schema migration)" : ""))
+                Text("Backup file: \(fileName)\nCreated: \(insp.manifest.createdUtc)\nContains: \(insp.apps) apps, \(insp.sessions) runs" + (insp.needsMigration ? "\n(Requires schema migration)" : ""))
                     .font(.system(size: 12))
                     .foregroundColor(ThemeColors.textDim)
                     .lineSpacing(2)
 
-                Text("Replace replaces the live database with this backup after making a safety copy. Merge adds apps and sessions from the backup into your existing history.")
+                Text("Replace replaces the live database with this backup after making a safety copy. Merge adds apps and runs from the backup into your existing history.")
                     .font(.system(size: 11))
                     .foregroundColor(ThemeColors.textMuted)
                     .lineSpacing(2)
@@ -553,7 +557,7 @@ public struct SettingsView: View {
                 .font(.system(size: 14, weight: .bold))
                 .foregroundColor(ThemeColors.textPrimary)
 
-            Text("Export all tracked sessions and daily totals into CSV spreadsheets or a single JSON file.")
+            Text("Export every tracked run and daily totals into CSV spreadsheets or a single JSON file.")
                 .font(.system(size: 12))
                 .foregroundColor(ThemeColors.textDim)
 
@@ -608,7 +612,7 @@ public struct SettingsView: View {
                 .font(.system(size: 14, weight: .bold))
                 .foregroundColor(ThemeColors.danger)
 
-            Text("This permanently deletes all session history, daily totals, and cached icons. Tracked app lists and settings are preserved.\n\nType DELETE to confirm:")
+            Text("This permanently deletes all recorded history, daily totals, and cached icons. Tracked app lists and settings are preserved.\n\nType DELETE to confirm:")
                 .font(.system(size: 12))
                 .foregroundColor(ThemeColors.textDim)
 

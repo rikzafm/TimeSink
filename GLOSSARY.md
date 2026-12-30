@@ -53,7 +53,7 @@ _Avoid_: Avatar, badge
 ### Usage
 
 **Session**:
-One continuous run of a Tracked app. The sum of its Sessions is the app's running time.
+One continuous run of a Tracked app. The sum of its Sessions is the app's running time. On screen it is called a run (decision 222).
 _Avoid_: Run, launch
 
 **Usage window**:

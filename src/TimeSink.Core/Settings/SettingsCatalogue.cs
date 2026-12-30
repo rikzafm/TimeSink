@@ -1,13 +1,15 @@
 ﻿using TimeSink.Core.Data;
+using TimeSink.Core.Theming;
 
 namespace TimeSink.Core.Settings;
 
-public enum SettingKind { Switch, Segmented, Button, Info, Icon }
+/// <summary><see cref="Icon"/> and <see cref="Look"/> rows open a page that previews a choice before it is applied.</summary>
+public enum SettingKind { Switch, Segmented, Button, Info, Icon, Look }
 
 public sealed record SettingOption(string Value, string Label);
 
 /// <summary>
-/// One row of the Settings page. <see cref="Setting"/> is the stored setting behind a Switch/Segmented/Icon row
+/// One row of the Settings page. <see cref="Setting"/> is the stored setting behind a Switch/Segmented/Icon/Look row
 /// (null for Button/Info rows, which carry no stored value); the row shows its key and default. <see cref="Keywords"/> are
 /// words people may search for that the row does not say (<see cref="SettingsSearch"/>); they are never shown.
 /// </summary>
@@ -40,7 +42,7 @@ public static class SettingsCatalogue
 
         new("pauseOnSleep", Tracking, "Pause while the PC sleeps", "Time stops counting while the computer is asleep.", SettingKind.Switch, Setting.PauseOnSleep, Keywords: "suspend stop idle"),
         new("countWhenLocked", Tracking, "Keep counting when locked", "Apps still running behind the lock screen keep adding up.", SettingKind.Switch, Setting.CountWhenLocked, Keywords: "lock screen"),
-        new("minSession", Tracking, "Ignore short sessions", "Shorter than this are dropped", SettingKind.Segmented, Setting.MinSessionSeconds, Options(Setting.MinSessionSeconds, v => v + "s"), Keywords: "minimum seconds"),
+        new("minSession", Tracking, "Ignore short runs", "Shorter than this are dropped", SettingKind.Segmented, Setting.MinSessionSeconds, Options(Setting.MinSessionSeconds, v => v + "s"), Keywords: "minimum seconds session"),
         new("suggestApps", Tracking, "Suggest apps I use", "Offer running apps you have not added yet.", SettingKind.Switch, Setting.SuggestApps, Keywords: "untracked recommend"),
 
         new("steamAutoTrack", Tracking, "Track Steam games", "Add newly installed Steam games automatically.", SettingKind.Switch, Setting.SteamAutoTrack, Keywords: "automatic library"),
@@ -55,6 +57,8 @@ public static class SettingsCatalogue
         new("theme", Appearance, "Theme", "Follows Windows when set to System", SettingKind.Segmented, Setting.Theme, Options(Setting.Theme), Keywords: "dark light mode colour color"),
         new("accent", Appearance, "Accent", "The highlight colour used across the app.", SettingKind.Segmented, Setting.Accent, Options(Setting.Accent), Keywords: "colour color"),
         new("compact", Appearance, "Compact lists", "Tighter rows in app lists.", SettingKind.Switch, Setting.Compact, Keywords: "density dense small"),
+        new("todayLayout", Appearance, "Today layout", "How much room the top of Today takes.", SettingKind.Look, Setting.TodayLayout, Options(Setting.TodayLayout, v => v == nameof(TodayLayout.SideBySide) ? "Side by side" : v), Keywords: "view design chart compact arrangement preview"),
+        new("header", Appearance, "Header", "The title above the tabs, or one row.", SettingKind.Look, Setting.Header, Options(Setting.Header, v => v == nameof(HeaderStyle.OneRow) ? "One row" : "Two rows"), Keywords: "top bar tabs logo title compact preview"),
         new("appIcon", Appearance, "App icon", "How TimeSink looks in the tray.", SettingKind.Icon, Setting.AppIcon, Keywords: "logo symbol"),
 
         new("devicesSync", DevicesAndSync, "Sync with other devices", "Works with OneDrive, Google Drive or any synced folder.", SettingKind.Button, Keywords: "mac computer cloud onedrive icloud dropbox encryption password passphrase merge forget"),
@@ -68,7 +72,7 @@ public static class SettingsCatalogue
         new("backupMode", BackupAndData, "Automatic backup", "Keeps the last 7 plus one per month", SettingKind.Segmented, Setting.BackupMode, Options(Setting.BackupMode), Keywords: "schedule"),
         new("backupNow", BackupAndData, "Back up now", "", SettingKind.Button, Keywords: "save copy"),
         new("restore", BackupAndData, "Restore from backup", "Replace or merge data from a .timesink file", SettingKind.Button, Keywords: "import recover load"),
-        new("export", BackupAndData, "Export data", "Export sessions and daily totals as CSV or JSON", SettingKind.Button, Keywords: "download"),
+        new("export", BackupAndData, "Export data", "Export every run and daily totals as CSV or JSON", SettingKind.Button, Keywords: "download sessions"),
         new("deleteHistory", BackupAndData, "Delete all history", "Apps and settings are kept", SettingKind.Button, Danger: true, Keywords: "clear erase reset wipe remove"),
 
         new("resourceUse", About, "Resource use", "What the tracking Agent costs right now.", SettingKind.Info, Keywords: "memory ram cpu performance"),
@@ -83,7 +87,7 @@ public static class SettingsCatalogue
 
     /// <summary>A stored value if it is valid for the row, else the row's default.</summary>
     public static string Resolve(SettingRow row, string? stored)
-        => row.Setting is { } setting && row.Kind is SettingKind.Switch or SettingKind.Segmented or SettingKind.Icon
+        => row.Setting is { } setting && row.Kind is SettingKind.Switch or SettingKind.Segmented or SettingKind.Icon or SettingKind.Look
             ? setting.Resolve(stored)
             : row.Default;
 

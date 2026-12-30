@@ -79,7 +79,9 @@ public sealed record TodayResult(
     DateOnly? FirstTracked = null,
     bool GamesOnly = false,
     IReadOnlyDictionary<string, DeviceUptime>? DeviceUptimes = null,
-    long OnBothSeconds = 0)
+    long OnBothSeconds = 0,
+    IReadOnlyDictionary<string, IReadOnlyList<UptimeInterval>>? DeviceIntervals = null,
+    IReadOnlyList<UptimeInterval>? UptimeIntervals = null)
 {
     /// <summary>
     /// Position of <paramref name="utc"/> in the day as a wall-clock fraction from 0 to 1 (the hour columns are wall-clock

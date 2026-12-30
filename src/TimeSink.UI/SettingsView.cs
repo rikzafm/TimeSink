@@ -26,7 +26,8 @@ public sealed partial class SettingsView : Grid
     private readonly ThemeService _themes;
     private readonly Autostart? _autostart;
     private readonly Action? _close;
-    private readonly Action? _openDailies;
+    private readonly Action? _openDailies, _lookApplied;
+    private readonly Func<ShellPreview>? _newPreview;
     private readonly Dictionary<string, FrameworkElement> _sections = new();
     private readonly Dictionary<string, Border> _rows = new();
     private readonly Dictionary<string, (Border Row, TextBlock? Description)> _dailiesRows = new();
@@ -43,8 +44,10 @@ public sealed partial class SettingsView : Grid
 
     public SettingsView(ThemeService themes, string dbPath) : this(themes, dbPath, null) { }
 
-    public SettingsView(ThemeService themes, string dbPath, Action? close, Action? openDailies = null)
+    public SettingsView(ThemeService themes, string dbPath, Action? close, Action? openDailies = null, Func<ShellPreview>? newPreview = null, Action? lookApplied = null)
     {
+        _newPreview = newPreview;
+        _lookApplied = lookApplied;
         _openDailies = openDailies;
         _themes = themes;
         _dbPath = dbPath;
@@ -276,6 +279,7 @@ public sealed partial class SettingsView : Grid
                 SettingKind.Segmented => BuildPicker(row),
                 SettingKind.Button => BuildButton(row),
                 SettingKind.Icon => BuildIconRow(row),
+                SettingKind.Look => BuildLookRow(row),
                 _ => BuildInfo(row),
             }
         };
@@ -672,8 +676,46 @@ public sealed partial class SettingsView : Grid
         Children.Add(picker);
     }
 
+    /// <summary>"Today layout" and "Header": the value in use, leading to the page that previews the others.</summary>
+    private FrameworkElement BuildLookRow(SettingRow row)
+    {
+        var value = Controls.DailiesUi.Text(FormatOptionLabel(row, SettingsCatalogue.Read(_dbPath, row)));
+        value.FontSize = 12;
+        _values[row.Id] = value;
+        var chevron = Controls.DailiesUi.Text("›", weight: FontWeights.SemiBold);
+        chevron.FontSize = 14;
+        chevron.Margin = new Thickness(4, 0, 0, 0);
+        var panel = new StackPanel { Orientation = Orientation.Horizontal };
+        panel.Children.Add(value);
+        panel.Children.Add(chevron);
+        var button = new Button { Content = panel, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(4, 2, 4, 2) };
+        button.SetResourceReference(StyleProperty, "LinkButton");
+        System.Windows.Automation.AutomationProperties.SetName(button, row.Label);
+        button.Click += (_, _) => OpenLookPicker(row.Id);
+        return button;
+    }
+
+    public void OpenLookPicker(string rowId)
+    {
+        if (_newPreview is null) return;
+        var row = SettingsCatalogue.Find(rowId);
+        var picker = new LookPickerView(_dbPath, row, _newPreview(), value =>
+        {
+            _values[row.Id].Text = FormatOptionLabel(row, value);
+            _lookApplied?.Invoke();
+        }, () => TryClosePicker());
+        Grid.SetRowSpan(picker, 2);
+        Panel.SetZIndex(picker, 5);
+        Children.Add(picker);
+    }
+
     public bool TryClosePicker()
     {
+        if (Children.OfType<LookPickerView>().LastOrDefault() is { } look)
+        {
+            Children.Remove(look);
+            return true;
+        }
         if (Children.OfType<IconPickerView>().LastOrDefault() is not { } picker) return false;
         Children.Remove(picker);
         return true;

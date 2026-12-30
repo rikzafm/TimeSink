@@ -112,6 +112,7 @@ extension AppState {
     public func openDailies() {
         showingKeyboardGuide = false
         showingAppIconPicker = false
+        lookPicker = nil
         showingRenameMacSheet = false
         showingDeleteAllSheet = false
         showingExportSheet = false

@@ -76,7 +76,7 @@ public struct AppSettingsSheet: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("TimeSink will stop tracking new sessions for this app. Existing history will be kept.")
+            Text("TimeSink will stop tracking this app. Existing history will be kept.")
         }
         .alert("Clear history?", isPresented: $state.appSettingsShowingClearConfirm) {
             Button("Clear all history", role: .destructive) {
@@ -86,7 +86,7 @@ public struct AppSettingsSheet: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This will permanently delete all recorded sessions and daily usage for this app.")
+            Text("This will permanently delete all recorded time for this app.")
         }
         .alert(candidateForMain != nil ? "Make \(candidateForMain!.displayName) the main app?" : "Make main app?", isPresented: $showChangeMainConfirm) {
             Button("Make main") {
@@ -312,7 +312,7 @@ public struct AppSettingsSheet: View {
             }
             .card()
 
-            Text("Merged time is added together in every view. Sessions keep their own device.")
+            Text("Merged time is added together in every view. Each run keeps its own device.")
                 .font(.system(size: 10))
                 .foregroundColor(ThemeColors.textMuted)
                 .padding(.horizontal, 4)

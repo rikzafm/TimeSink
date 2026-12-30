@@ -30,8 +30,13 @@ public static class StringKeys
     public const string StubComingSoon = "stubComingSoon";
 
     // Today view. Values with {0} are composed by the view (string.Format).
-    public const string TodayCaption = "todayCaption";
-    public const string TodayCaptionAll = "todayCaptionAll";
+    public const string TodayUptime = "todayUptime";
+    public const string TodayUptimeAll = "todayUptimeAll";
+    public const string TodayVsYesterday = "todayVsYesterday";
+    public const string TodayFirstApp = "todayFirstApp";
+    public const string TodayLongest = "todayLongest";
+    public const string TodayChartShow = "todayChartShow";
+    public const string TodayChartHide = "todayChartHide";
     public const string TodayCombined = "todayCombined";
     public const string TodayEarlyCaption = "todayEarlyCaption";
     public const string TodayEarlyHint = "todayEarlyHint";
@@ -113,7 +118,7 @@ public static class StringKeys
     public static readonly IReadOnlyList<string> All =
     [
         AppName, Settings, TabToday, TabWeek, TabMonth, TabYear, TabAll, AddApp, Back, GamesOnly, ScopeThisPc, ScopeAllDevices, StubComingSoon,
-        TodayCaption, TodayCaptionAll, TodayCombined, TodayEarlyCaption, TodayEarlyHint, TodayEmpty, RunningPill, RunningPillDevice, LegendAppsOpen, LegendTypical,
+        TodayUptime, TodayUptimeAll, TodayVsYesterday, TodayFirstApp, TodayLongest, TodayChartShow, TodayChartHide, TodayCombined, TodayEarlyCaption, TodayEarlyHint, TodayEmpty, RunningPill, RunningPillDevice, LegendAppsOpen, LegendTypical,
         LegendAsleep, LegendAsleepGeneric, LegendOverlapping, LegendDeviceOn, FooterUpdatedJustNow, FooterSynced, TileFirstApp, TileLongest, TileVsYesterday, TileNone, TileLongestValue, TileVsYesterdayValue,
         StatusRunning, StatusRunningOn, StatusClosed, SessionsToday, SessionLine, SessionNow, VsAverage, VsAverageNone,
         DialSessions, DialLongest, DialAverage, DialBlips, DialLabel, DialOuterRing, DialMiddleRing, DialOverlap, DialOnBoth, DialVsAverage, SummaryOnBoth,
