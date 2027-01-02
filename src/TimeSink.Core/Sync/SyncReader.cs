@@ -389,8 +389,10 @@ public static partial class SyncReader
                     cmd.ExecuteNonQuery();
                 }
 
-                var newlyInsertedApps = new List<(long SrcId, long DstId, long? CanonicalId)>();
-                var snapshotApps = new List<(long SrcId, long DstId, long? CanonicalId)>();
+                // Apps whose merge link this snapshot decides: those of the device that wrote it, and those new here. Its copy
+                // of any other app (sent back because it was edited) may be older than a merge made here, and may come
+                // without the app it is merged into.
+                var links = new List<(long DstId, long? CanonicalId)>();
                 using (var cmd = conn.CreateCommand())
                 {
                     bool hasUpdatedUtcInSrc = false;
@@ -439,6 +441,7 @@ public static partial class SyncReader
                         var updatedUtc = Convert.ToInt64(a[13] ?? 0);
 
                         long dstId;
+                        var decidesLink = string.Equals(devId, manifest.DeviceId, StringComparison.OrdinalIgnoreCase);
                         using (var findCmd = conn.CreateCommand())
                         {
                             findCmd.CommandText = "SELECT id FROM main.apps WHERE device_id = $devId AND exe_path = $path COLLATE NOCASE;";
@@ -467,7 +470,7 @@ public static partial class SyncReader
                                     if (obj is long lu) localUpdatedUtc = lu;
                                 }
 
-                                if (string.Equals(devId, manifest.DeviceId, StringComparison.OrdinalIgnoreCase))
+                                if (decidesLink)
                                 {
                                     using var updCmd = conn.CreateCommand();
                                     updCmd.CommandText = """
@@ -574,11 +577,11 @@ public static partial class SyncReader
                                 insCmd.Parameters.AddWithValue("$updUtc", updatedUtc);
                                 dstId = (long)insCmd.ExecuteScalar()!;
                                 appsAdded++;
-                                newlyInsertedApps.Add((srcId, dstId, canonicalId));
+                                decidesLink = true;
                             }
                         }
 
-                        snapshotApps.Add((srcId, dstId, canonicalId));
+                        if (decidesLink) links.Add((dstId, canonicalId));
 
                         using var mapCmd = conn.CreateCommand();
                         mapCmd.CommandText = "INSERT INTO temp.idmap VALUES ($src, $dst);";
@@ -588,8 +591,8 @@ public static partial class SyncReader
                     }
                 }
 
-                // 3. Remap canonical links for all snapshot apps (intra-device merges)
-                foreach (var (_, dstId, srcCanonical) in snapshotApps)
+                // 3. Remap canonical links (intra-device merges)
+                foreach (var (dstId, srcCanonical) in links)
                 {
                     if (srcCanonical is { } sc)
                     {

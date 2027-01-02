@@ -151,7 +151,7 @@ Sessions are keyed uniquely by:
 - If a session already exists with the same key, it is updated only if the snapshot's end time or `last_seen_utc` is later.
 - Because the live session on the writing device might still be open when exported, open sessions in `snapshot.db` are closed at `last_seen_utc` on import. If a subsequent snapshot shows the session continued, the end time expands accordingly.
 - App records are matched by `(device_id, exe_path)` on Windows and `(device_id, bundle_id)` on macOS.
-- Merged apps: Cross-device merges point `canonical_id` to the target app's ID. Importing a snapshot does not overwrite user merge links configured locally.
+- Merged apps: Cross-device merges point `canonical_id` to the target app's ID. Importing a snapshot does not overwrite user merge links configured locally: `canonical_id` is taken only for apps of the device that wrote the snapshot and for apps the reader did not have yet. A snapshot can also hold an edited app of the reader (`updated_utc > 0`), perhaps older than a merge made there and without the app it is merged into, so its link is ignored.
 
 ### 5.2 Edge Cases and Error Handling
 

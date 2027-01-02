@@ -386,10 +386,13 @@ public enum SyncReader {
                 ))
             }
 
-            var newlyInsertedApps: [(srcId: Int64, dstId: Int64, canonicalId: Int64?)] = []
-            var allSnapshotApps: [(srcId: Int64, dstId: Int64, canonicalId: Int64?)] = []
+            // Apps whose merge link this snapshot decides: those of the device that wrote it, and those new here. Its copy
+            // of any other app (sent back because it was edited) may be older than a merge made here, and may come
+            // without the app it is merged into.
+            var links: [(dstId: Int64, canonicalId: Int64?)] = []
             for a in srcApps {
                 var dstId: Int64 = 0
+                var decidesLink = a.deviceId.caseInsensitiveCompare(manifest.deviceId) == .orderedSame
                 let findExeStmt = try db.prepare("SELECT id FROM main.apps WHERE device_id = ?1 AND exe_path = ?2 COLLATE NOCASE;")
                 try findExeStmt.bind(text: a.deviceId, at: 1)
                 try findExeStmt.bind(text: a.exePath, at: 2)
@@ -429,7 +432,7 @@ public enum SyncReader {
 
                     dstId = db.lastInsertRowid
                     appsAdded += 1
-                    newlyInsertedApps.append((a.id, dstId, a.canonicalId))
+                    decidesLink = true
                 } else {
                     let localUpdatedUtc: Int64
                     let checkStmt = try db.prepare("SELECT updated_utc FROM main.apps WHERE id = ?1;")
@@ -440,7 +443,7 @@ public enum SyncReader {
                         localUpdatedUtc = 0
                     }
 
-                    if a.deviceId.caseInsensitiveCompare(manifest.deviceId) == .orderedSame {
+                    if decidesLink {
                         let updStmt = try db.prepare("""
                             UPDATE main.apps SET
                                 exe_path = ?1,
@@ -519,7 +522,7 @@ public enum SyncReader {
                     }
                 }
 
-                allSnapshotApps.append((a.id, dstId, a.canonicalId))
+                if decidesLink { links.append((dstId, a.canonicalId)) }
 
                 let mapStmt = try db.prepare("INSERT INTO temp.idmap VALUES (?1, ?2);")
                 try mapStmt.bind(int64: a.id, at: 1)
@@ -527,8 +530,8 @@ public enum SyncReader {
                 _ = try mapStmt.step()
             }
 
-            // Remap canonical links for all snapshot apps (intra-device merges)
-            for (_, dstId, srcCanonical) in allSnapshotApps {
+            // Remap canonical links (intra-device merges)
+            for (dstId, srcCanonical) in links {
                 if let sc = srcCanonical {
                     let updateStmt = try db.prepare("""
                         UPDATE main.apps
